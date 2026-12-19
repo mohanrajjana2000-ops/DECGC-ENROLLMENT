@@ -427,13 +427,26 @@ def _get_tn_logo_html():
                 pass
     return '<div class="emblem">தமிழ்நாடு<br>அரசு<br><span style="font-size:6.5px;">வாய்மையே வெல்லும்</span></div>'
 
-def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: str = "royal_indigo") -> str:
-    name = _pick_field(row_dict, ["full name", "candidate name", "student name", "name"], exclude=["father", "mother", "parent", "guardian", "course", "centre"]) or "CANDIDATE"
+def def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: str = "royal_indigo") -> str:
+    name = _pick_field(
+        row_dict,
+        ["full name", "candidate name", "student name", "name"],
+        exclude=["father", "mother", "parent", "guardian", "course", "centre"]
+    ) or "CANDIDATE"
     course = _pick_field(row_dict, ["course", "exam", "coaching", "batch"]) or "TNPSC / UPSC Coaching"
-    mobile = _pick_field(row_dict, ["mobile", "phone", "whatsapp", "contact"], exclude=["parent", "guardian", "father", "mother"]) or "-"
-    district = _pick_field(row_dict, ["district"]) or "Coimbatore"
-    community = _pick_field(row_dict, ["community", "caste", "category"]).upper() or "-"
-    photo_src = _resolve_photo_src(row_dict.get("_photo_b64") or _pick_field(row_dict, ["photo", "passport", "picture", "image"], exclude=["sign"]))
+    mobile = _pick_field(
+        row_dict,
+        ["mobile", "phone", "whatsapp", "contact"],
+        exclude=["parent", "guardian", "father", "mother"]
+    ) or "-"
+    address = _pick_field(
+        row_dict,
+        ["residential address", "permanent address", "communication address", "address"],
+        exclude=["email", "e-mail", "mail"]
+    ) or "-"
+    photo_src = _resolve_photo_src(
+        row_dict.get("_photo_b64") or _pick_field(row_dict, ["photo", "passport", "picture", "image"], exclude=["sign"])
+    )
     logo_html = _get_tn_logo_html()
 
     themes = {
@@ -454,30 +467,28 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
       @page {{ size: A4 portrait; margin: 12mm; }}
       body {{ font-family: "Inter", "Nirmala UI", Arial, sans-serif; background: #f8fafc; margin: 0; padding: 18px; }}
-      .card {{ width: 450px; margin: auto; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px rgba(15,23,42,.14); border: 1px solid #e2e8f0; }}
-      .top {{ background: linear-gradient(135deg, {dark} 0%, {primary} 60%, {accent} 100%); color: #fff; padding: 15px 18px; display: flex; align-items: center; gap: 12px; }}
-      .logo-wrap {{ background: rgba(255,255,255,.96); border-radius: 12px; padding: 4px; display: flex; align-items: center; justify-content: center; }}
+      .card {{ width: 470px; margin: auto; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px rgba(15,23,42,.14); border: 1px solid #e2e8f0; }}
+      .top {{ background: linear-gradient(135deg, {dark} 0%, {primary} 60%, {accent} 100%); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }}
+      .logo-wrap {{ background: rgba(255,255,255,.96); border-radius: 12px; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }}
       .logo-wrap img {{ width: 42px !important; height: 42px !important; }}
-      .tag {{ font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; opacity: .92; font-weight: 700; }}
-      .org {{ font-size: 12.5px; font-weight: 800; line-height: 1.25; margin-top: 2px; }}
-      .body {{ padding: 16px 18px; display: flex; gap: 14px; align-items: center; }}
+      .org {{ font-size: 13px; font-weight: 800; line-height: 1.3; }}
+      .body {{ padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; }}
       .avatar {{ width: 92px; height: 112px; border-radius: 14px; overflow: hidden; border: 2px solid {primary}; background: {soft}; flex-shrink: 0; }}
       .info {{ flex: 1; min-width: 0; }}
       .reg {{ display: inline-block; background: {soft}; color: {dark}; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; margin-bottom: 6px; }}
       .name {{ font-size: 17.5px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0; }}
-      .meta {{ font-size: 12px; color: #475569; line-height: 1.55; }}
-      .foot {{ background: #f8fafc; border-top: 1px dashed #cbd5e1; padding: 11px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }}
-      .qr-box {{ text-align: center; }}
-      .qr-img {{ width: 64px; height: 64px; border-radius: 10px; border: 1px solid #cbd5e1; padding: 2px; background: #fff; display: block; }}
+      .meta {{ font-size: 12px; color: #475569; line-height: 1.5; word-wrap: break-word; }}
+      .foot {{ background: #f8fafc; border-top: 1px dashed #cbd5e1; padding: 12px 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }}
+      .valid-box {{ font-size: 11px; color: #475569; line-height: 1.45; }}
+      .sign-box {{ text-align: center; font-size: 10.5px; font-weight: 700; color: #0f172a; padding-top: 28px; border-top: 1px solid #94a3b8; min-width: 135px; }}
+      .qr-box {{ text-align: center; flex-shrink: 0; }}
+      .qr-img {{ width: 62px; height: 62px; border-radius: 10px; border: 1px solid #cbd5e1; padding: 2px; background: #fff; display: block; margin: auto; }}
       .qr-lbl {{ font-size: 9.5px; font-weight: 800; color: #0f172a; letter-spacing: 0.6px; margin-top: 2px; }}
     </style></head><body>
       <div class="card">
         <div class="top">
           <div class="logo-wrap">{logo_html}</div>
-          <div>
-            <div class="tag">AssessDesk Verified QR Pass</div>
-            <div class="org">{_esc(heading)}</div>
-          </div>
+          <div class="org">{_esc(heading)}</div>
         </div>
         <div class="body">
           <div class="avatar">{photo_el}</div>
@@ -487,12 +498,13 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
             <div class="meta">
               <b>Course:</b> {_esc(course)}<br>
               <b>Mobile:</b> {_esc(mobile)}<br>
-              <b>Comm / Dist:</b> {_esc(community)} &bull; {_esc(district)}
+              <b>Address:</b> {_esc(address)}
             </div>
           </div>
         </div>
         <div class="foot">
-          <div style="font-size:11px;color:#64748b;">Valid for Study Circle &amp; Exam Hall<br><b>Issued:</b> {datetime.now().strftime('%d-%m-%Y')}</div>
+          <div class="valid-box">Valid for Study Circle<br><b>Issued:</b> {datetime.now().strftime('%d-%m-%Y')}</div>
+          <div class="sign-box">Signature of D.E.O / A.D / D.D</div>
           <div class="qr-box">
             <img class="qr-img" src="{qr_url}" alt="QR Code" referrerpolicy="no-referrer"/>
             <div class="qr-lbl">{_esc(reg_no)}</div>
