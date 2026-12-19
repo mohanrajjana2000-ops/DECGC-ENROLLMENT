@@ -427,7 +427,7 @@ def _get_tn_logo_html():
                 pass
     return '<div class="emblem">தமிழ்நாடு<br>அரசு<br><span style="font-size:6.5px;">வாய்மையே வெல்லும்</span></div>'
 
-def def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: str = "royal_indigo") -> str:
+def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: str = "royal_indigo") -> str:
     name = _pick_field(
         row_dict,
         ["full name", "candidate name", "student name", "name"],
