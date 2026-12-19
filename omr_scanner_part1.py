@@ -29,7 +29,7 @@ os.makedirs(TESTS_ROOT, exist_ok=True)
 TESTS_INDEX_FILE = os.path.join(TESTS_ROOT, "tests_index.json")
 
 # ==========================================================
-# Trendy 2026 SaaS / Bento UI Theme CSS
+# Fresh Modern Theme: Obsidian & Emerald-Teal Glass UI
 # ==========================================================
 st.markdown("""
 <style>
@@ -39,10 +39,10 @@ html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', 'Nirmala UI', sans-serif !important;
 }
 .stApp {
-    background: radial-gradient(circle at top right, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+    background: radial-gradient(circle at top left, #ecfdf5 0%, #f8fafc 45%, #f0f9ff 100%);
 }
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important;
+    background: linear-gradient(180deg, #06141b 0%, #0d262f 100%) !important;
     border-right: 1px solid rgba(255,255,255,0.08);
 }
 section[data-testid="stSidebar"] * {
@@ -52,27 +52,27 @@ section[data-testid="stSidebar"] input,
 section[data-testid="stSidebar"] textarea,
 section[data-testid="stSidebar"] [data-baseweb="select"] > div {
     background-color: rgba(255,255,255,0.08) !important;
-    border-color: rgba(148,163,184,0.35) !important;
+    border-color: rgba(45,212,191,0.35) !important;
     color: #ffffff !important;
     border-radius: 10px !important;
 }
 section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
     background: rgba(255,255,255,0.06) !important;
-    border: 1.5px dashed rgba(96,165,250,0.55) !important;
+    border: 1.5px dashed rgba(45,212,191,0.55) !important;
     border-radius: 12px !important;
 }
 
 /* Hero Banner */
 .ad-hero {
-    background: radial-gradient(circle at 15% 20%, rgba(56,189,248,0.28), transparent 40%),
-                radial-gradient(circle at 85% 80%, rgba(168,85,247,0.28), transparent 45%),
-                linear-gradient(135deg, #091326 0%, #13284f 55%, #1e1b4b 100%);
-    padding: 24px 28px;
+    background: radial-gradient(circle at 12% 20%, rgba(16,185,129,0.28), transparent 42%),
+                radial-gradient(circle at 88% 80%, rgba(14,165,233,0.26), transparent 45%),
+                linear-gradient(135deg, #04131a 0%, #0b2b34 55%, #0f172a 100%);
+    padding: 22px 26px;
     border-radius: 20px;
     color: #ffffff;
     margin-bottom: 18px;
-    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
-    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 18px 40px rgba(4, 19, 26, 0.18);
+    border: 1px solid rgba(45,212,191,0.22);
 }
 .ad-badge {
     display: inline-block;
@@ -80,9 +80,9 @@ section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
     font-weight: 700;
     letter-spacing: 1.2px;
     text-transform: uppercase;
-    color: #38bdf8;
-    background: rgba(56,189,248,0.14);
-    border: 1px solid rgba(56,189,248,0.35);
+    color: #5eead4;
+    background: rgba(20,184,166,0.16);
+    border: 1px solid rgba(94,234,212,0.35);
     padding: 3px 10px;
     border-radius: 999px;
     margin-bottom: 8px;
@@ -92,7 +92,7 @@ section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
     font-weight: 800;
     margin: 0;
     letter-spacing: -0.4px;
-    background: linear-gradient(90deg, #ffffff 0%, #bae6fd 100%);
+    background: linear-gradient(90deg, #ffffff 0%, #99f6e4 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -113,41 +113,35 @@ section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
     background: rgba(255,255,255,0.09);
     border: 1px solid rgba(255,255,255,0.18);
     color: #f8fafc;
-    backdrop-filter: blur(8px);
 }
 .ad-pill-on {
-    background: rgba(16, 185, 129, 0.18);
-    border-color: rgba(52, 211, 153, 0.55);
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(52, 211, 153, 0.60);
     color: #a7f3d0;
 }
 
 /* Bento KPI Cards */
 .ad-card {
-    background: rgba(255,255,255,0.92);
+    background: rgba(255,255,255,0.94);
     backdrop-filter: blur(10px);
-    border: 1px solid #e2e8f0;
-    border-top: 4px solid #2563eb;
+    border: 1px solid #d1fae5;
+    border-left: 5px solid #0d9488;
     border-radius: 16px;
-    padding: 16px 18px;
-    box-shadow: 0 8px 24px rgba(15,23,42,0.05);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    padding: 16px 20px;
+    box-shadow: 0 8px 24px rgba(6, 78, 59, 0.06);
 }
-.ad-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 30px rgba(37,99,235,0.10);
-}
-.ad-card.emerald { border-top-color: #10b981; }
-.ad-card.violet { border-top-color: #8b5cf6; }
+.ad-card.sky { border-left-color: #0284c7; border-color: #e0f2fe; }
+.ad-card.amber { border-left-color: #d97706; border-color: #fef3c7; }
 .ad-card-lbl { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.7px; }
-.ad-card-val { font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 5px; }
-.ad-card-sub { font-size: 12px; color: #64748b; margin-top: 3px; }
+.ad-card-val { font-size: 28px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+.ad-card-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
 
 /* Segmented Pill Radio Navigation */
 div[role="radiogroup"] {
     background: #ffffff;
     padding: 6px;
     border-radius: 14px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
     box-shadow: 0 4px 14px rgba(15,23,42,0.04);
     gap: 6px !important;
 }
@@ -156,29 +150,24 @@ div[role="radiogroup"] label {
     border-radius: 10px !important;
     padding: 6px 14px !important;
     font-weight: 600 !important;
-    transition: all 0.15s ease;
 }
 div[role="radiogroup"] label:has(input:checked) {
-    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%) !important;
+    background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(37,99,235,0.28);
+    box-shadow: 0 4px 12px rgba(13,148,136,0.28);
 }
 div[role="radiogroup"] label:has(input:checked) p {
     color: #ffffff !important;
 }
 
-/* Buttons & Metrics */
+/* Buttons & Tabs */
 .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+    background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%) !important;
     border: none !important;
     border-radius: 11px !important;
     font-weight: 700 !important;
     padding: 0.55rem 1.1rem !important;
-    box-shadow: 0 6px 16px rgba(37,99,235,0.25) !important;
-    transition: transform 0.15s ease !important;
-}
-.stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover {
-    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(13,148,136,0.25) !important;
 }
 .stButton > button, .stDownloadButton > button {
     border-radius: 11px !important;
@@ -204,14 +193,14 @@ div[role="radiogroup"] label:has(input:checked) p {
     padding: 8px 16px !important;
 }
 .stTabs [aria-selected="true"] {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%) !important;
+    background: linear-gradient(135deg, #06141b 0%, #0d9488 100%) !important;
     color: #ffffff !important;
 }
 </style>
 """, unsafe_allow_html=True)
 
 # ==========================================================
-# Pure-Python Code 128 Encoder & Decoder
+# Pure-Python Code 128 Encoder & Decoder (for OMR)
 # ==========================================================
 CODE128_PATTERNS = [
     "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222",
@@ -317,7 +306,7 @@ def _decode_1d_profile_code128(profile_1d):
     return ""
 
 # ==========================================================
-# Enrollment Webhook, Official A4 Form & Trendy Barcode ID Card
+# Enrollment Webhook, Date Filter, QR ID Card & A4 Form
 # ==========================================================
 def get_enrollment_webhook_config():
     try:
@@ -347,6 +336,17 @@ def fetch_enrollment_records_from_webhook(timeout=25):
         return None, f"எதிர்பாராத Webhook பதில்: {raw_text[:180]}"
     except Exception as e:
         return None, f"Enrollment Sync பிழை: {type(e).__name__}: {e}"
+
+def _detect_enrollment_date_series(df):
+    for col in df.columns:
+        cl = str(col).strip().lower()
+        if any(ex in cl for ex in ("birth", "dob", "passing")):
+            continue
+        if any(k in cl for k in ("timestamp", "date", "submitted", "created", "enrolled")):
+            parsed = pd.to_datetime(df[col], errors="coerce", dayfirst=True)
+            if parsed.notna().any():
+                return col, parsed.dt.date
+    return None, None
 
 def _extract_gdrive_file_id(url_str):
     s = str(url_str or "").strip()
@@ -406,22 +406,7 @@ def _get_tn_logo_html():
                 pass
     return '<div class="emblem">தமிழ்நாடு<br>அரசு<br><span style="font-size:6.5px;">வாய்மையே வெல்லும்</span></div>'
 
-def _build_code128_svg_barcode(payload: str, width_px: int = 175, height_px: int = 38) -> str:
-    widths = encode_code128b_bars(payload)
-    total_mod = max(1, sum(widths))
-    x_cur, unit, rects = 0.0, width_px / float(total_mod), []
-    for idx, mw in enumerate(widths):
-        sw = mw * unit
-        if idx % 2 == 0:
-            rects.append(f'<rect x="{x_cur:.2f}" y="0" width="{sw + 0.15:.2f}" height="{height_px}" fill="#0f172a"/>')
-        x_cur += sw
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width_px} {height_px}" '
-        f'style="width:{width_px}px;height:{height_px}px;display:block;background:#ffffff;border-radius:6px;padding:3px;border:1px solid #cbd5e1;">'
-        f'{"".join(rects)}</svg>'
-    )
-
-def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: str = "aurora") -> str:
+def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: str = "teal_glass") -> str:
     name = _pick_field(row_dict, ["full name", "candidate name", "student name", "name"], exclude=["father", "mother", "parent", "guardian", "course", "centre"]) or "CANDIDATE"
     course = _pick_field(row_dict, ["course", "exam", "coaching", "batch"]) or "TNPSC / UPSC Coaching"
     mobile = _pick_field(row_dict, ["mobile", "phone", "whatsapp", "contact"], exclude=["parent", "guardian", "father", "mother"]) or "-"
@@ -431,22 +416,24 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
     logo_html = _get_tn_logo_html()
 
     themes = {
-        "aurora": ("#0b1933", "#1d4ed8", "#06b6d4", "#e0f2fe"),
-        "emerald": ("#06281e", "#059669", "#10b981", "#d1fae5"),
-        "royal": ("#1e1b4b", "#6d28d9", "#ec4899", "#ede9fe"),
+        "teal_glass": ("#042f2e", "#0d9488", "#0284c7", "#ccfbf1"),
+        "obsidian_gold": ("#0f172a", "#334155", "#d97706", "#fef3c7"),
+        "sunset_coral": ("#4c0519", "#e11d48", "#f97316", "#ffe4e6"),
+        "royal_indigo": ("#1e1b4b", "#4f46e5", "#06b6d4", "#e0e7ff"),
     }
-    dark, primary, accent, soft = themes.get(theme, themes["aurora"])
+    dark, primary, accent, soft = themes.get(theme, themes["teal_glass"])
     photo_el = (
         f'<img src="{photo_src}" alt="Photo" style="width:100%;height:100%;object-fit:cover;" referrerpolicy="no-referrer"/>'
         if photo_src else
         '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:#475569;font-weight:700;">PHOTO</div>'
     )
-    barcode_svg = _build_code128_svg_barcode(reg_no, width_px=175, height_px=38)
+    qr_payload = quote(f"ASSESSDESK|{reg_no}|{name}|{mobile}|{course}")
+    qr_url = f"https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=4&data={qr_payload}"
 
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
       @page {{ size: A4 portrait; margin: 12mm; }}
       body {{ font-family: "Plus Jakarta Sans", "Nirmala UI", Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 18px; }}
-      .card {{ width: 450px; margin: auto; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 20px 45px rgba(15,23,42,.16); border: 1px solid #e2e8f0; }}
+      .card {{ width: 450px; margin: auto; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 22px 48px rgba(15,23,42,.18); border: 1px solid #e2e8f0; }}
       .top {{ background: linear-gradient(135deg, {dark} 0%, {primary} 60%, {accent} 100%); color: #fff; padding: 15px 18px; display: flex; align-items: center; gap: 12px; }}
       .logo-wrap {{ background: rgba(255,255,255,.96); border-radius: 12px; padding: 4px; display: flex; align-items: center; justify-content: center; }}
       .logo-wrap img {{ width: 42px !important; height: 42px !important; }}
@@ -459,14 +446,15 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
       .name {{ font-size: 17.5px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0; }}
       .meta {{ font-size: 12px; color: #475569; line-height: 1.55; }}
       .foot {{ background: #f8fafc; border-top: 1px dashed #cbd5e1; padding: 11px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }}
-      .bc-wrap {{ text-align: right; }}
-      .bc-lbl {{ font-size: 10px; font-weight: 800; color: #0f172a; letter-spacing: 1px; margin-top: 2px; }}
+      .qr-box {{ text-align: center; }}
+      .qr-img {{ width: 64px; height: 64px; border-radius: 10px; border: 1px solid #cbd5e1; padding: 2px; background: #fff; display: block; }}
+      .qr-lbl {{ font-size: 9.5px; font-weight: 800; color: #0f172a; letter-spacing: 0.6px; margin-top: 2px; }}
     </style></head><body>
       <div class="card">
         <div class="top">
           <div class="logo-wrap">{logo_html}</div>
           <div>
-            <div class="tag">AssessDesk Verified Barcode Pass</div>
+            <div class="tag">AssessDesk Verified QR Pass</div>
             <div class="org">{_esc(heading)}</div>
           </div>
         </div>
@@ -483,10 +471,10 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
           </div>
         </div>
         <div class="foot">
-          <div style="font-size:11px;color:#64748b;">Valid for Study Circle &amp; OMR Hall<br><b>Issued:</b> {datetime.now().strftime('%d-%m-%Y')}</div>
-          <div class="bc-wrap">
-            {barcode_svg}
-            <div class="bc-lbl">{_esc(reg_no)}</div>
+          <div style="font-size:11px;color:#64748b;">Valid for Study Circle &amp; Exam Hall<br><b>Issued:</b> {datetime.now().strftime('%d-%m-%Y')}</div>
+          <div class="qr-box">
+            <img class="qr-img" src="{qr_url}" alt="QR Code" referrerpolicy="no-referrer"/>
+            <div class="qr-lbl">{_esc(reg_no)}</div>
           </div>
         </div>
       </div>
@@ -1107,7 +1095,7 @@ def build_whatsapp_result_url(rec, test_name, exam_date="", rank=None, total_q=2
 
 def render_single_persistent_whatsapp_button(test_id, rec, wa_url):
     if not wa_url: return
-    components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:2px 0;font-family:system-ui,Arial,sans-serif}}.wa-btn{{display:block;width:100%;box-sizing:border-box;text-align:center;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d)}}.wa-btn.resent{{background:#475569}}</style></head><body><a id="w" class="wa-btn" target="DECGC_WA_SENDER" onclick="m()">📲 Send Result on WhatsApp</a><script>const k={json.dumps(f"decgc_wa_sent_{test_id}_{rec['id']}")},u={json.dumps(wa_url)},mb={json.dumps(clean_10_digit_mobile(rec.get('Mobile No','')))},e=document.getElementById("w");e.href=u;function r(){{let s=false;try{{s=localStorage.getItem(k)==="1"}}catch(x){{}}e.className=s?"wa-btn resent":"wa-btn";e.innerText=(s?"✅ Sent — Resend on WhatsApp (":"📲 Send Result on WhatsApp (")+mb+")"}}function m(){{try{{localStorage.setItem(k,"1")}}catch(x){{}}setTimeout(r,100);return true}}r();</script></body></html>""", height=48, scrolling=False)
+    components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:2px 0;font-family:system-ui,Arial,sans-serif}}.wa-btn{{display:block;width:100%;box-sizing:border-box;text-align:center;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0d9488,#16a34a)}}.wa-btn.resent{{background:#475569}}</style></head><body><a id="w" class="wa-btn" target="DECGC_WA_SENDER" onclick="m()">📲 Send Result on WhatsApp</a><script>const k={json.dumps(f"decgc_wa_sent_{test_id}_{rec['id']}")},u={json.dumps(wa_url)},mb={json.dumps(clean_10_digit_mobile(rec.get('Mobile No','')))},e=document.getElementById("w");e.href=u;function r(){{let s=false;try{{s=localStorage.getItem(k)==="1"}}catch(x){{}}e.className=s?"wa-btn resent":"wa-btn";e.innerText=(s?"✅ Sent — Resend on WhatsApp (":"📲 Send Result on WhatsApp (")+mb+")"}}function m(){{try{{localStorage.setItem(k,"1")}}catch(x){{}}setTimeout(r,100);return true}}r();</script></body></html>""", height=48, scrolling=False)
 
 def render_bulk_whatsapp_launcher(test_id, records, test_name, exam_date, total_q, marks_per_q, extra_note=""):
     ranked_sorted = sorted(records, key=lambda x: (x["Total Marks"], x["Correct"]), reverse=True)
@@ -1124,7 +1112,7 @@ def render_bulk_whatsapp_launcher(test_id, records, test_name, exam_date, total_
         st.caption(f"ℹ️ {skipped_count} பதிவுகளில் சரியான 10 இலக்க Mobile Number இல்லாததால் பட்டியலில் சேர்க்கப்படவில்லை.")
     items_json = json.dumps(queue_items, ensure_ascii=False).replace("</", "<\\/")
     html_code = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-body{{font-family:system-ui,Arial,sans-serif;margin:0;padding:12px;background:#f8fafc;color:#0f172a}}.toolbar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px}}.btn{{border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}}.btn:disabled{{opacity:.45;cursor:not-allowed}}.btn-next{{background:#16a34a;color:#fff}}.btn-bulk{{background:#0284c7;color:#fff}}.btn-pause{{background:#f59e0b;color:#fff}}.btn-stop{{background:#ef4444;color:#fff}}.btn-reset{{background:#e2e8f0;color:#334155}}.btn-single{{background:#25d366;color:#fff;padding:5px 11px;font-size:12.5px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600}}.btn-single.sent{{background:#64748b}}select{{padding:7px 9px;border-radius:7px;border:1px solid #cbd5e1;font-size:12.5px;background:#fff}}.status-bar{{font-size:13px;font-weight:700;color:#1e293b;margin-left:auto}}.tip{{font-size:12px;color:#334155;margin-bottom:10px;background:#eff6ff;border:1px solid #bfdbfe;padding:8px 11px;border-radius:8px}}.popup-alert{{display:none;font-size:12.5px;color:#991b1b;margin-bottom:10px;background:#fef2f2;border:1px solid #fecaca;padding:8px 11px;border-radius:8px;font-weight:600}}.table-wrap{{max-height:290px;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px}}table{{width:100%;border-collapse:collapse;font-size:13px}}th,td{{padding:8px 10px;text-align:left;border-bottom:1px solid #f1f5f9}}th{{background:#f1f5f9;position:sticky;top:0;font-weight:700;color:#334155}}tr.row-sent{{background:#f0fdf4}}tr.row-active{{background:#fef3c7}}.badge{{padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:600}}.badge-pending{{background:#e2e8f0;color:#475569}}.badge-sent{{background:#dcfce7;color:#15803d}}
+body{{font-family:system-ui,Arial,sans-serif;margin:0;padding:12px;background:#f8fafc;color:#0f172a}}.toolbar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px}}.btn{{border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}}.btn:disabled{{opacity:.45;cursor:not-allowed}}.btn-next{{background:#0d9488;color:#fff}}.btn-bulk{{background:#0284c7;color:#fff}}.btn-pause{{background:#f59e0b;color:#fff}}.btn-stop{{background:#ef4444;color:#fff}}.btn-reset{{background:#e2e8f0;color:#334155}}.btn-single{{background:#25d366;color:#fff;padding:5px 11px;font-size:12.5px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600}}.btn-single.sent{{background:#64748b}}select{{padding:7px 9px;border-radius:7px;border:1px solid #cbd5e1;font-size:12.5px;background:#fff}}.status-bar{{font-size:13px;font-weight:700;color:#1e293b;margin-left:auto}}.tip{{font-size:12px;color:#334155;margin-bottom:10px;background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 11px;border-radius:8px}}.popup-alert{{display:none;font-size:12.5px;color:#991b1b;margin-bottom:10px;background:#fef2f2;border:1px solid #fecaca;padding:8px 11px;border-radius:8px;font-weight:600}}.table-wrap{{max-height:290px;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px}}table{{width:100%;border-collapse:collapse;font-size:13px}}th,td{{padding:8px 10px;text-align:left;border-bottom:1px solid #f1f5f9}}th{{background:#f1f5f9;position:sticky;top:0;font-weight:700;color:#334155}}tr.row-sent{{background:#f0fdf4}}tr.row-active{{background:#fef3c7}}.badge{{padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:600}}.badge-pending{{background:#e2e8f0;color:#475569}}.badge-sent{{background:#dcfce7;color:#15803d}}
 </style></head><body>
 <div class="toolbar"><a id="nextStepBtn" class="btn btn-next" href="{queue_items[0]['url']}" target="DECGC_WA_SENDER" onclick="handleNextClick()">⏭️ Send Next</a>
 <button id="startBtn" class="btn btn-bulk" onclick="startBulkSend()">🚀 Auto-Open All</button>
@@ -1142,7 +1130,7 @@ const gKey=i=>"decgc_wa_sent_"+testId+"_"+candidates[i].id;
 const isSent=i=>{{try{{return localStorage.getItem(gKey(i))==="1"}}catch(e){{return false}}}};
 const setSent=(i,v)=>{{try{{v?localStorage.setItem(gKey(i),"1"):localStorage.removeItem(gKey(i))}}catch(e){{}}}};
 function findNext(s){{for(let i=s;i<candidates.length;i++)if(!isSent(i))return i;for(let i=0;i<candidates.length;i++)if(!isSent(i))return i;return -1}}
-function updNext(){{const b=document.getElementById("nextStepBtn"),n=findNext(0);if(n===-1){{b.innerText="✅ All Sent ("+candidates.length+"/"+candidates.length+")";b.style.background="#64748b";b.removeAttribute("href")}}else{{const c=candidates[n];b.href=c.url;b.style.background="#16a34a";b.innerText=`⏭️ Send Next (${{n+1}}/${{candidates.length}}: ${{c.name}})`}}}}
+function updNext(){{const b=document.getElementById("nextStepBtn"),n=findNext(0);if(n===-1){{b.innerText="✅ All Sent ("+candidates.length+"/"+candidates.length+")";b.style.background="#64748b";b.removeAttribute("href")}}else{{const c=candidates[n];b.href=c.url;b.style.background="#0d9488";b.innerText=`⏭️ Send Next (${{n+1}}/${{candidates.length}}: ${{c.name}})`}}}}
 function renderTable(){{const tb=document.getElementById("candBody");tb.innerHTML="";let sc=0;candidates.forEach((c,i)=>{{const s=isSent(i);if(s)sc++;const tr=document.createElement("tr");tr.className=i===activeRow?"row-active":(s?"row-sent":"");tr.innerHTML=`<td><b>#${{c.rank}}</b></td><td>${{c.reg}}</td><td><b>${{c.name}}</b></td><td>${{c.mobile}}</td><td><b>${{c.marks}}</b></td><td><span class="badge ${{s?'badge-sent':'badge-pending'}}">${{s?'Sent ✅':'Pending'}}</span></td><td><a class="btn-single ${{s?'sent':''}}" href="${{c.url}}" target="DECGC_WA_SENDER" onclick="markSingle(${{i}})">${{s?'📲 Resend':'📲 Send'}}</a></td>`;tb.appendChild(tr)}});document.getElementById("progressText").innerText=`Sent: ${{sc}} / ${{candidates.length}}`;updNext()}}
 function handleNextClick(){{const n=findNext(0);if(n===-1)return false;activeRow=n;setSent(n,true);setTimeout(renderTable,120);return true}}
 function markSingle(i){{activeRow=i;setSent(i,true);setTimeout(renderTable,120);return true}}
@@ -1201,7 +1189,7 @@ print("முடிந்தது!")
 
 def render_swipe_gesture_pad(current_idx, total_count, current_title):
     if total_count <= 1: return
-    components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:0;font-family:system-ui,Arial,sans-serif;user-select:none}}.z{{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px dashed #3b82f6;border-radius:12px;padding:10px 14px;text-align:center;color:#1e3a8a;cursor:grab;touch-action:pan-y}}.m{{font-size:13.5px;font-weight:700}}.s{{font-size:11.5px;color:#1d4ed8;margin-top:2px}}</style></head><body><div id="b" class="z"><div id="t" class="m">👈 Swipe Right-to-Left for Next Result ({current_idx+1} / {total_count}) 👉</div><div class="s">{_esc(current_title)}</div></div><script>const b=document.getElementById("b"),t=document.getElementById("t");let sx=null,sy=null;function clk(l){{try{{for(const x of window.parent.document.querySelectorAll("button"))if(x.offsetParent!==null&&x.innerText&&x.innerText.includes(l)&&!x.disabled){{x.click();return}}}}catch(e){{}}}}function end(ex,ey){{if(sx===null)return;const dx=sx-ex,dy=Math.abs((sy||0)-ey);sx=sy=null;if(Math.abs(dx)>42&&Math.abs(dx)>dy){{if(dx>0){{t.innerText="⏭️ அடுத்த மாணவரின் Result...";b.style.background="#dcfce7";clk("Next ➡️")}}else{{t.innerText="⏮️ முந்தைய மாணவரின் Result...";b.style.background="#fef3c7";clk("⬅️ Previous")}}}}}}b.addEventListener("touchstart",e=>{{if(e.touches.length===1){{sx=e.touches[0].clientX;sy=e.touches[0].clientY}}}},{{passive:true}});b.addEventListener("touchend",e=>{{if(e.changedTouches.length===1)end(e.changedTouches[0].clientX,e.changedTouches[0].clientY)}},{{passive:true}});b.addEventListener("mousedown",e=>{{sx=e.clientX;sy=e.clientY}});b.addEventListener("mouseup",e=>end(e.clientX,e.clientY));</script></body></html>""", height=62, scrolling=False)
+    components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:0;font-family:system-ui,Arial,sans-serif;user-select:none}}.z{{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px dashed #0d9488;border-radius:12px;padding:10px 14px;text-align:center;color:#115e59;cursor:grab;touch-action:pan-y}}.m{{font-size:13.5px;font-weight:700}}.s{{font-size:11.5px;color:#0f766e;margin-top:2px}}</style></head><body><div id="b" class="z"><div id="t" class="m">👈 Swipe Right-to-Left for Next Result ({current_idx+1} / {total_count}) 👉</div><div class="s">{_esc(current_title)}</div></div><script>const b=document.getElementById("b"),t=document.getElementById("t");let sx=null,sy=null;function clk(l){{try{{for(const x of window.parent.document.querySelectorAll("button"))if(x.offsetParent!==null&&x.innerText&&x.innerText.includes(l)&&!x.disabled){{x.click();return}}}}catch(e){{}}}}function end(ex,ey){{if(sx===null)return;const dx=sx-ex,dy=Math.abs((sy||0)-ey);sx=sy=null;if(Math.abs(dx)>42&&Math.abs(dx)>dy){{if(dx>0){{t.innerText="⏭️ அடுத்த மாணவரின் Result...";b.style.background="#ccfbf1";clk("Next ➡️")}}else{{t.innerText="⏮️ முந்தைய மாணவரின் Result...";b.style.background="#fef3c7";clk("⬅️ Previous")}}}}}}b.addEventListener("touchstart",e=>{{if(e.touches.length===1){{sx=e.touches[0].clientX;sy=e.touches[0].clientY}}}},{{passive:true}});b.addEventListener("touchend",e=>{{if(e.changedTouches.length===1)end(e.changedTouches[0].clientX,e.changedTouches[0].clientY)}},{{passive:true}});b.addEventListener("mousedown",e=>{{sx=e.clientX;sy=e.clientY}});b.addEventListener("mouseup",e=>end(e.clientX,e.clientY));</script></body></html>""", height=62, scrolling=False)
 
 # ==========================================================
 # OpenCV OMR Detection & Evaluation Engine
@@ -1407,7 +1395,7 @@ _gem_key = get_gemini_api_key()
 st.markdown(f"""<div class="ad-hero">
 <div class="ad-badge">DECGC Coimbatore &bull; Smart Assessment Suite</div>
 <div class="ad-title">AssessDesk</div>
-<div class="ad-sub">Student Enrollment &amp; Barcode ID Cards &bull; Printable A4 Forms &bull; Custom Barcode OMR Generator &bull; Instant Evaluation &bull; WhatsApp Desk</div>
+<div class="ad-sub">Student Enrollment &amp; QR ID Cards &bull; Printable A4 Forms &bull; Custom Barcode OMR Generator &bull; Instant Evaluation &bull; WhatsApp Desk</div>
 <div class="ad-pills">
 <span class="ad-pill {'ad-pill-on' if _enr_url else ''}">📋 Enrollment Sync: {'LIVE' if _enr_url else 'CSV Mode'}</span>
 <span class="ad-pill {'ad-pill-on' if (_gd_url and _gd_fid) else ''}">☁️ Drive Backup: {'CONNECTED' if (_gd_url and _gd_fid) else 'OFF'}</span>
@@ -1421,7 +1409,7 @@ app_mode = st.radio(
     "AssessDesk Module",
     options=["enrollment", "test"],
     index=0 if st.session_state.app_module_mode == "enrollment" else 1,
-    format_func=lambda m: "📝 Enrollment Studio (ID Cards & A4 Forms)" if m == "enrollment" else "🧪 OMR Evaluation Studio (Scan, Rank & WhatsApp)",
+    format_func=lambda m: "📝 Enrollment" if m == "enrollment" else "🧪 Test (OMR Evaluation)",
     horizontal=True,
     label_visibility="collapsed",
     key="assessdesk_top_mode_radio"
@@ -1429,12 +1417,12 @@ app_mode = st.radio(
 st.session_state.app_module_mode = app_mode
 
 # ==========================================================
-# MODULE A: TRENDY ENROLLMENT STUDIO
+# MODULE A: ENROLLMENT (Clean KPI + Date Filter + QR ID Card)
 # ==========================================================
 if app_mode == "enrollment":
     st.session_state.setdefault("enrolled_df", pd.DataFrame())
     with st.sidebar:
-        st.header("📋 Enrollment Studio")
+        st.header("📋 Enrollment")
         reg_prefix = st.text_input("Registration Prefix", value="CBD2027", key="enr_reg_prefix")
         start_num = st.number_input("Start Number", min_value=1, value=1, step=1, key="enr_start_num")
         form_heading = st.text_input("Printable Form Heading", value="DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, COIMBATORE", key="enr_form_heading")
@@ -1454,56 +1442,80 @@ if app_mode == "enrollment":
 
     df_enr = st.session_state.enrolled_df.copy()
     total_enrolled = len(df_enr)
-    next_reg_no = f"{reg_prefix}{int(start_num) + total_enrolled:04d}"
-    ec1, ec2, ec3 = st.columns(3)
-    ec1.markdown(f"<div class='ad-card'><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>{total_enrolled}</div><div class='ad-card-sub'>Auto-Synced from Google Form</div></div>", unsafe_allow_html=True)
-    ec2.markdown(f"<div class='ad-card emerald'><div class='ad-card-lbl'>NEXT STUDY CIRCLE REG NO</div><div class='ad-card-val'>{next_reg_no}</div><div class='ad-card-sub'>Continuous Sequence ({reg_prefix}{int(start_num):04d}+)</div></div>", unsafe_allow_html=True)
-    ec3.markdown("<div class='ad-card violet'><div class='ad-card-lbl'>ID &amp; PRINT FORMAT</div><div class='ad-card-val'>Code128 + A4</div><div class='ad-card-sub'>Logo + Photo + Signature + 15 Fields</div></div>", unsafe_allow_html=True)
 
-    st.write("")
     if total_enrolled == 0:
+        st.markdown(f"<div class='ad-card'><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>0</div><div class='ad-card-sub'>Auto-Synced from Google Form</div></div>", unsafe_allow_html=True)
+        st.write("")
         st.info("இடதுபுறத்தில் உள்ள **Sync Now from Google Form** பட்டனை அழுத்தவும் அல்லது CSV கோப்பை Upload செய்யவும்.")
     else:
         if "Study_Circle_Reg_No" not in df_enr.columns:
             df_enr.insert(0, "Study_Circle_Reg_No", [f"{reg_prefix}{int(start_num) + i:04d}" for i in range(total_enrolled)])
+
+        # Date-wise filter detection
+        date_col_name, parsed_dates = _detect_enrollment_date_series(df_enr)
+        view_enr = df_enr.copy()
+
+        top_c1, top_c2 = st.columns([1.2, 2.0])
+        with top_c2:
+            if date_col_name is not None:
+                valid_dates = sorted(d for d in parsed_dates.dropna().unique())
+                df_mode = st.selectbox("📅 Date Filter", ["All Dates", "Specific Date", "Date Range"], key="enr_date_filter_mode")
+                if df_mode == "Specific Date" and valid_dates:
+                    picked_d = st.date_input("Select Date", value=valid_dates[-1], format="DD/MM/YYYY", key="enr_single_date")
+                    view_enr = view_enr[parsed_dates == picked_d]
+                elif df_mode == "Date Range" and valid_dates:
+                    dr1, dr2 = st.columns(2)
+                    d_from = dr1.date_input("From Date", value=valid_dates[0], format="DD/MM/YYYY", key="enr_from_date")
+                    d_to = dr2.date_input("To Date", value=valid_dates[-1], format="DD/MM/YYYY", key="enr_to_date")
+                    view_enr = view_enr[(parsed_dates >= d_from) & (parsed_dates <= d_to)]
+            else:
+                st.caption("📅 Date Filter: Timestamp / Date column காணப்படவில்லை.")
+
         search_q = st.text_input("🔎 Search Student (Name / Reg No / Mobile)", placeholder="Type to filter enrolled candidates...", key="enr_search_box")
-        view_enr = df_enr[df_enr.apply(lambda r: search_q.strip().lower() in " ".join(r.astype(str)).lower(), axis=1)] if search_q.strip() else df_enr
+        if search_q.strip():
+            q_low = search_q.strip().lower()
+            view_enr = view_enr[view_enr.apply(lambda r: q_low in " ".join(r.astype(str)).lower(), axis=1)]
+
+        with top_c1:
+            sub_txt = f"Showing {len(view_enr)} of {total_enrolled} students" if len(view_enr) != total_enrolled else "Auto-Synced from Google Form"
+            st.markdown(f"<div class='ad-card'><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>{total_enrolled}</div><div class='ad-card-sub'>{sub_txt}</div></div>", unsafe_allow_html=True)
 
         st.dataframe(view_enr, use_container_width=True, height=260)
         dl_e1, dl_e2 = st.columns(2)
-        dl_e1.download_button("📥 Download Enrolled List (CSV)", df_enr.to_csv(index=False).encode("utf-8"), f"enrolled_students_{datetime.now().strftime('%Y%m%d')}.csv", "text/csv", use_container_width=True)
-        if dl_e2.button("➡️ Send Enrolled List to Active Test OMR Candidates", use_container_width=True):
+        dl_e1.download_button("📥 Download Filtered List (CSV)", view_enr.to_csv(index=False).encode("utf-8"), f"enrolled_students_{datetime.now().strftime('%Y%m%d')}.csv", "text/csv", use_container_width=True)
+        if dl_e2.button("➡️ Send List to Active Test OMR Candidates", use_container_width=True):
             target_tid = st.session_state.get("test_selector", load_tests_index()[0]["id"])
             _, _, _, target_cand_csv, _ = get_test_paths(target_tid)
-            df_enr.to_csv(target_cand_csv, index=False)
-            st.success("Enrolled மாணவர் பட்டியல் Active Test-ன் OMR Candidates-ஆக இணைக்கப்பட்டது!")
+            view_enr.to_csv(target_cand_csv, index=False)
+            st.success("மாணவர் பட்டியல் Active Test-ன் OMR Candidates-ஆக இணைக்கப்பட்டது!")
 
         st.divider()
         if view_enr.empty:
-            st.warning("தேடிய விவரத்திற்குப் பொருந்தும் மாணவர் இல்லை.")
+            st.warning("தேடிய / தேர்ந்தெடுத்த தேதிக்குப் பொருந்தும் மாணவர் இல்லை.")
         else:
             c_sel, c_theme = st.columns([2.2, 1])
             sel_reg = c_sel.selectbox("Select Student Registration Number", view_enr["Study_Circle_Reg_No"].tolist(), key="enr_sel_reg_box")
-            card_theme = c_theme.selectbox("ID Card Theme", ["aurora", "emerald", "royal"], format_func=str.title, key="enr_card_theme")
+            theme_labels = {"teal_glass": "Teal Glass", "obsidian_gold": "Obsidian Gold", "sunset_coral": "Sunset Coral", "royal_indigo": "Royal Indigo"}
+            card_theme = c_theme.selectbox("ID Card Theme", list(theme_labels.keys()), format_func=lambda k: theme_labels[k], key="enr_card_theme")
             sel_row = view_enr[view_enr["Study_Circle_Reg_No"] == sel_reg].iloc[0].to_dict()
             id_card_html = build_trendy_id_card_html(form_heading, sel_reg, sel_row, theme=card_theme)
             form_html = build_printable_enrollment_form_html(form_heading, sel_reg, sel_row)
 
-            id_tab, form_tab, batch_tab = st.tabs(["🪪 Instant ID Card (Barcode)", "🖨️ Printable A4 Form", "📦 Batch ID Cards"])
+            id_tab, form_tab, batch_tab = st.tabs(["🪪 QR ID Card", "🖨️ Printable A4 Form", "📦 Batch QR ID Cards"])
             with id_tab:
-                components.html(id_card_html, height=345, scrolling=False)
-                st.download_button(f"📥 Download Barcode ID Card ({sel_reg} - HTML)", id_card_html.encode("utf-8"), f"{sel_reg}_ID_Card.html", "text/html", type="primary")
+                components.html(id_card_html, height=350, scrolling=False)
+                st.download_button(f"📥 Download QR ID Card ({sel_reg} - HTML)", id_card_html.encode("utf-8"), f"{sel_reg}_QR_ID_Card.html", "text/html", type="primary")
             with form_tab:
                 st.download_button(f"📥 Download Printable A4 Form ({sel_reg} - HTML)", form_html.encode("utf-8"), f"{sel_reg}_enrollment_form.html", "text/html", type="primary")
                 with st.expander("👁️ Preview Printable A4 Form", expanded=True):
                     components.html(form_html, height=740, scrolling=True)
             with batch_tab:
                 batch_html = "".join(build_trendy_id_card_html(form_heading, r["Study_Circle_Reg_No"], r.to_dict(), theme=card_theme) for _, r in view_enr.head(20).iterrows())
-                st.caption(f"Showing first {min(20, len(view_enr))} filtered ID cards for quick A4 printing.")
-                st.download_button("📥 Download Batch Barcode ID Cards (HTML)", batch_html.encode("utf-8"), "batch_barcode_id_cards.html", "text/html", type="primary")
+                st.caption(f"Showing first {min(20, len(view_enr))} filtered QR ID cards for quick A4 printing.")
+                st.download_button("📥 Download Batch QR ID Cards (HTML)", batch_html.encode("utf-8"), "batch_qr_id_cards.html", "text/html", type="primary")
 
 # ==========================================================
-# MODULE B: FULL TNPSC BARCODE OMR STUDIO
+# MODULE B: FULL TNPSC BARCODE OMR SUITE
 # ==========================================================
 else:
     tests_list = load_tests_index()
@@ -1613,8 +1625,8 @@ else:
 
     tc1, tc2, tc3 = st.columns(3)
     tc1.markdown(f"<div class='ad-card'><div class='ad-card-lbl'>ACTIVE EXAM</div><div class='ad-card-val' style='font-size:20px;'>{_esc(active_test_name)}</div><div class='ad-card-sub'>{_esc(active_test_date or 'Date not set')} &bull; {eval_q_count}/{MAX_LAYOUT_Q} Qs</div></div>", unsafe_allow_html=True)
-    tc2.markdown(f"<div class='ad-card emerald'><div class='ad-card-lbl'>TOTAL SCANNED SHEETS</div><div class='ad-card-val'>{len(saved_records)}</div><div class='ad-card-sub'>Evaluated &amp; Saved</div></div>", unsafe_allow_html=True)
-    tc3.markdown(f"<div class='ad-card violet'><div class='ad-card-lbl'>PENDING NAME ENTRY</div><div class='ad-card-val'>{pending_count}</div><div class='ad-card-sub'>Quick Inline Edit Ready</div></div>", unsafe_allow_html=True)
+    tc2.markdown(f"<div class='ad-card sky'><div class='ad-card-lbl'>TOTAL SCANNED SHEETS</div><div class='ad-card-val'>{len(saved_records)}</div><div class='ad-card-sub'>Evaluated &amp; Saved</div></div>", unsafe_allow_html=True)
+    tc3.markdown(f"<div class='ad-card amber'><div class='ad-card-lbl'>PENDING NAME ENTRY</div><div class='ad-card-val'>{pending_count}</div><div class='ad-card-sub'>Quick Inline Edit Ready</div></div>", unsafe_allow_html=True)
     st.write("")
 
     NAV_OPTIONS = ["hd_cam", "gallery", "saved", "gen"]
@@ -1906,3 +1918,4 @@ else:
             st.caption("💡 பதிவிறக்கிய HTML கோப்பை Chrome Browser-ல் திறந்து **Ctrl + P** அழுத்தினால் A4 Print அல்லது Save as PDF செய்யலாம்.")
             with st.expander("👁️ OMR Sheet Live Preview (Page 1)", expanded=False):
                 components.html(gen_bundle["preview_html"], height=680, scrolling=True)
+
