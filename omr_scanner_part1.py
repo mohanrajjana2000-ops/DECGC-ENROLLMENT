@@ -42,7 +42,7 @@ st.markdown("""<style>
 </style>""", unsafe_allow_html=True)
 
 # ==========================================================
-# Enrollment Webhook & Official A4 Form Builder
+# Enrollment Webhook & Official A4 Form Builder (with logo.png)
 # ==========================================================
 def get_enrollment_webhook_config():
     try:
@@ -119,6 +119,18 @@ def _calc_age_from_dob(dob_str):
 def _esc(val):
     return str(val or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
+def _get_tn_logo_html():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    for path in (os.path.join(base_dir, "logo.png"), "logo.png"):
+        if os.path.exists(path):
+            try:
+                with open(path, "rb") as lf:
+                    b64_logo = base64.b64encode(lf.read()).decode("utf-8")
+                return f'<img src="data:image/png;base64,{b64_logo}" alt="TN Govt Logo" style="width:62px;height:62px;object-fit:contain;flex-shrink:0;"/>'
+            except Exception:
+                pass
+    return '<div class="emblem">தமிழ்நாடு<br>அரசு<br><span style="font-size:6.5px;">வாய்மையே வெல்லும்</span></div>'
+
 def build_printable_enrollment_form_html(heading, reg_no, row_dict):
     course_name = _pick_field(row_dict, ["course", "exam", "coaching", "batch"])
     full_name = _pick_field(row_dict, ["full name", "candidate name", "student name", "name"], exclude=["father", "mother", "parent", "guardian", "course", "centre"])
@@ -174,11 +186,12 @@ def build_printable_enrollment_form_html(heading, reg_no, row_dict):
         sign_html = '<div style="height:34px;"></div>'
 
     safe_heading = _esc(heading or "DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, COIMBATORE")
+    logo_html = _get_tn_logo_html()
 
     return f"""<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"><title>Student Registration Form - {_esc(reg_no)}</title>
 <style>@page{{size:A4 portrait;margin:10mm}}*{{box-sizing:border-box}}body{{font-family:"Nirmala UI",Arial,sans-serif;color:#000;margin:0;padding:10px;background:#fff;font-size:12.5px;line-height:1.45}}.page{{max-width:780px;margin:auto;border:1.8px solid #000;padding:18px 22px;background:#fff}}.hdr{{display:flex;align-items:center;justify-content:center;gap:14px;border-bottom:1.5px solid #000;padding-bottom:8px;margin-bottom:10px}}.emblem{{width:58px;height:58px;border:1.5px solid #000;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:7.5px;font-weight:700;text-align:center;flex-shrink:0}}.hdr-txt{{text-align:center}}.hdr-txt .t1{{font-size:14px;font-weight:800;letter-spacing:.3px}}.hdr-txt .t2{{font-size:13px;font-weight:800;margin-top:2px}}.top-grid{{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}}.top-left{{flex:1}}.photo-box{{width:112px;height:136px;border:1.4px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;background:#fafafa}}.row{{margin-bottom:6px}}.lbl{{font-weight:700}}.val{{border-bottom:1px dotted #333;padding:0 6px;display:inline-block;min-width:140px}}table.edu{{width:100%;border-collapse:collapse;margin:6px 0 10px 0;font-size:12px}}table.edu th,table.edu td{{border:1px solid #000;padding:5px 7px;text-align:left}}table.edu th{{background:#f1f5f9;font-weight:700;text-align:center}}.office-box{{border-top:1.5px solid #000;margin-top:12px;padding-top:8px}}.sign-row{{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px}}.sign-col{{text-align:center;min-width:190px}}</style>
 </head><body><div class="page">
-<div class="hdr"><div class="emblem">தமிழ்நாடு<br>அரசு<br><span style="font-size:6.5px;">வாய்மையே வெல்லும்</span></div>
+<div class="hdr">{logo_html}
 <div class="hdr-txt"><div class="t1">DEPARTMENT OF EMPLOYMENT AND TRAINING</div><div class="t2">{safe_heading}</div></div></div>
 <div class="row" style="text-align:center;margin-bottom:10px;"><span class="lbl">Course Name:</span> <span class="val" style="min-width:260px;">{_esc(course_name)}</span></div>
 <div class="top-grid"><div class="top-left">
@@ -1384,7 +1397,7 @@ if app_mode == "enrollment":
     ec1, ec2, ec3 = st.columns(3)
     ec1.markdown(f"<div class='ad-card'><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>{total_enrolled}</div><div class='ad-card-sub'>Auto-Synced from Google Form</div></div>", unsafe_allow_html=True)
     ec2.markdown(f"<div class='ad-card'><div class='ad-card-lbl'>NEXT STUDY CIRCLE REG NO</div><div class='ad-card-val'>{next_reg_no}</div><div class='ad-card-sub'>Continuous Sequence ({reg_prefix}{int(start_num):04d}+)</div></div>", unsafe_allow_html=True)
-    ec3.markdown("<div class='ad-card'><div class='ad-card-lbl'>PRINT FORMAT</div><div class='ad-card-val'>A4 Form</div><div class='ad-card-sub'>Photo + Signature + 15 Fields</div></div>", unsafe_allow_html=True)
+    ec3.markdown("<div class='ad-card'><div class='ad-card-lbl'>PRINT FORMAT</div><div class='ad-card-val'>A4 Form</div><div class='ad-card-sub'>Logo + Photo + Signature + 15 Fields</div></div>", unsafe_allow_html=True)
 
     st.write("")
     if total_enrolled == 0:
