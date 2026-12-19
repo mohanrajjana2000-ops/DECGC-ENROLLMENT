@@ -29,171 +29,158 @@ os.makedirs(TESTS_ROOT, exist_ok=True)
 TESTS_INDEX_FILE = os.path.join(TESTS_ROOT, "tests_index.json")
 
 # ==========================================================
-# Fresh Modern Theme: Obsidian & Emerald-Teal Glass UI
+# Clean Modern Theme: Crisp Light Slate & Royal Indigo
 # ==========================================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 html, body, [class*="css"] {
-    font-family: 'Plus Jakarta Sans', 'Nirmala UI', sans-serif !important;
+    font-family: 'Inter', 'Nirmala UI', sans-serif !important;
 }
 .stApp {
-    background: radial-gradient(circle at top left, #ecfdf5 0%, #f8fafc 45%, #f0f9ff 100%);
+    background-color: #f8fafc;
 }
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #06141b 0%, #0d262f 100%) !important;
-    border-right: 1px solid rgba(255,255,255,0.08);
+    background-color: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
 }
-section[data-testid="stSidebar"] * {
-    color: #e2e8f0 !important;
-}
-section[data-testid="stSidebar"] input,
-section[data-testid="stSidebar"] textarea,
-section[data-testid="stSidebar"] [data-baseweb="select"] > div {
-    background-color: rgba(255,255,255,0.08) !important;
-    border-color: rgba(45,212,191,0.35) !important;
-    color: #ffffff !important;
-    border-radius: 10px !important;
-}
-section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
-    background: rgba(255,255,255,0.06) !important;
-    border: 1.5px dashed rgba(45,212,191,0.55) !important;
-    border-radius: 12px !important;
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] p {
+    color: #0f172a !important;
 }
 
-/* Hero Banner */
+/* Sleek Indigo Hero Banner */
 .ad-hero {
-    background: radial-gradient(circle at 12% 20%, rgba(16,185,129,0.28), transparent 42%),
-                radial-gradient(circle at 88% 80%, rgba(14,165,233,0.26), transparent 45%),
-                linear-gradient(135deg, #04131a 0%, #0b2b34 55%, #0f172a 100%);
+    background: linear-gradient(125deg, #1e1b4b 0%, #312e81 52%, #4338ca 100%);
     padding: 22px 26px;
-    border-radius: 20px;
+    border-radius: 18px;
     color: #ffffff;
-    margin-bottom: 18px;
-    box-shadow: 0 18px 40px rgba(4, 19, 26, 0.18);
-    border: 1px solid rgba(45,212,191,0.22);
+    margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(49, 46, 129, 0.16);
 }
 .ad-badge {
     display: inline-block;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.2px;
+    letter-spacing: 1.1px;
     text-transform: uppercase;
-    color: #5eead4;
-    background: rgba(20,184,166,0.16);
-    border: 1px solid rgba(94,234,212,0.35);
+    color: #c7d2fe;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(199, 210, 254, 0.30);
     padding: 3px 10px;
     border-radius: 999px;
     margin-bottom: 8px;
 }
 .ad-title {
-    font-size: 32px;
+    font-size: 30px;
     font-weight: 800;
     margin: 0;
     letter-spacing: -0.4px;
-    background: linear-gradient(90deg, #ffffff 0%, #99f6e4 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #ffffff;
 }
 .ad-sub {
     font-size: 13.5px;
-    color: #cbd5e1;
-    margin: 6px 0 14px 0;
+    color: #e0e7ff;
+    margin: 5px 0 14px 0;
 }
 .ad-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .ad-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 13px;
+    padding: 4px 12px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    background: rgba(255,255,255,0.09);
-    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     color: #f8fafc;
 }
 .ad-pill-on {
     background: rgba(16, 185, 129, 0.22);
-    border-color: rgba(52, 211, 153, 0.60);
-    color: #a7f3d0;
+    border-color: rgba(110, 231, 183, 0.55);
+    color: #d1fae5;
 }
 
-/* Bento KPI Cards */
+/* Crisp White KPI Cards */
 .ad-card {
-    background: rgba(255,255,255,0.94);
-    backdrop-filter: blur(10px);
-    border: 1px solid #d1fae5;
-    border-left: 5px solid #0d9488;
-    border-radius: 16px;
-    padding: 16px 20px;
-    box-shadow: 0 8px 24px rgba(6, 78, 59, 0.06);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #4f46e5;
+    border-radius: 14px;
+    padding: 15px 18px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
-.ad-card.sky { border-left-color: #0284c7; border-color: #e0f2fe; }
-.ad-card.amber { border-left-color: #d97706; border-color: #fef3c7; }
+.ad-card.sky { border-left-color: #0284c7; }
+.ad-card.amber { border-left-color: #d97706; }
 .ad-card-lbl { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.7px; }
-.ad-card-val { font-size: 28px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+.ad-card-val { font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 4px; }
 .ad-card-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
 
-/* Segmented Pill Radio Navigation */
+/* Segmented Pill Navigation */
 div[role="radiogroup"] {
     background: #ffffff;
-    padding: 6px;
-    border-radius: 14px;
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     gap: 6px !important;
 }
 div[role="radiogroup"] label {
-    background: transparent;
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     padding: 6px 14px !important;
     font-weight: 600 !important;
+    color: #334155 !important;
 }
 div[role="radiogroup"] label:has(input:checked) {
-    background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
+    background: #4f46e5 !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(13,148,136,0.28);
 }
 div[role="radiogroup"] label:has(input:checked) p {
     color: #ffffff !important;
 }
 
-/* Buttons & Tabs */
+/* Buttons, Metrics & Tabs */
 .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%) !important;
+    background: #4f46e5 !important;
     border: none !important;
-    border-radius: 11px !important;
-    font-weight: 700 !important;
-    padding: 0.55rem 1.1rem !important;
-    box-shadow: 0 6px 16px rgba(13,148,136,0.25) !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22) !important;
+}
+.stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover {
+    background: #4338ca !important;
 }
 .stButton > button, .stDownloadButton > button {
-    border-radius: 11px !important;
+    border-radius: 10px !important;
     font-weight: 600 !important;
 }
 [data-testid="stMetric"] {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 12px 14px;
-    box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
 }
 .stTabs [data-baseweb="tab-list"] {
-    gap: 8px;
+    gap: 6px;
     background: #ffffff;
-    padding: 6px;
-    border-radius: 14px;
+    padding: 5px;
+    border-radius: 12px;
     border: 1px solid #e2e8f0;
 }
 .stTabs [data-baseweb="tab"] {
-    border-radius: 10px !important;
-    font-weight: 700 !important;
-    padding: 8px 16px !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 7px 14px !important;
 }
 .stTabs [aria-selected="true"] {
-    background: linear-gradient(135deg, #06141b 0%, #0d9488 100%) !important;
+    background: #4f46e5 !important;
     color: #ffffff !important;
 }
 </style>
@@ -378,6 +365,40 @@ def _pick_field(row_dict, keywords, exclude=()):
                 return val
     return ""
 
+def _pick_edu_pair(row_dict, level_kws, exclude_kws=()):
+    yr_val, med_val, combined_val = "", "", ""
+    for k, v in row_dict.items():
+        kl = str(k).strip().lower()
+        val = str(v or "").strip()
+        if not val or val.lower() == "nan":
+            continue
+        if any(ex in kl for ex in exclude_kws):
+            continue
+        if any(lw in kl for lw in level_kws):
+            if any(yk in kl for yk in ("year", "passing", "yop", "passed")):
+                if not yr_val:
+                    yr_val = val
+            elif any(mk in kl for mk in ("medium", "med", "lang")):
+                if not med_val:
+                    med_val = val
+            else:
+                if not combined_val:
+                    combined_val = val
+
+    if combined_val and (not yr_val or not med_val):
+        m_yr = re.search(r"\b(19\d{2}|20\d{2})\b", combined_val)
+        if m_yr and not yr_val:
+            yr_val = m_yr.group(1)
+            rem = re.sub(r"\b(19\d{2}|20\d{2})\b", "", combined_val).strip(" -/,|:")
+            if rem and not med_val:
+                med_val = rem
+        elif not med_val and any(w in combined_val.lower() for w in ("tamil", "english", "தமிழ்")):
+            med_val = combined_val
+        elif not yr_val:
+            yr_val = combined_val
+
+    return yr_val, med_val
+
 def _calc_age_from_dob(dob_str):
     s = str(dob_str or "").strip()
     for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%m/%d/%Y", "%d.%m.%Y"):
@@ -406,7 +427,7 @@ def _get_tn_logo_html():
                 pass
     return '<div class="emblem">தமிழ்நாடு<br>அரசு<br><span style="font-size:6.5px;">வாய்மையே வெல்லும்</span></div>'
 
-def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: str = "teal_glass") -> str:
+def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: str = "royal_indigo") -> str:
     name = _pick_field(row_dict, ["full name", "candidate name", "student name", "name"], exclude=["father", "mother", "parent", "guardian", "course", "centre"]) or "CANDIDATE"
     course = _pick_field(row_dict, ["course", "exam", "coaching", "batch"]) or "TNPSC / UPSC Coaching"
     mobile = _pick_field(row_dict, ["mobile", "phone", "whatsapp", "contact"], exclude=["parent", "guardian", "father", "mother"]) or "-"
@@ -416,12 +437,12 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
     logo_html = _get_tn_logo_html()
 
     themes = {
-        "teal_glass": ("#042f2e", "#0d9488", "#0284c7", "#ccfbf1"),
-        "obsidian_gold": ("#0f172a", "#334155", "#d97706", "#fef3c7"),
-        "sunset_coral": ("#4c0519", "#e11d48", "#f97316", "#ffe4e6"),
-        "royal_indigo": ("#1e1b4b", "#4f46e5", "#06b6d4", "#e0e7ff"),
+        "royal_indigo": ("#1e1b4b", "#4338ca", "#6366f1", "#e0e7ff"),
+        "slate_navy": ("#0f172a", "#1e3a8a", "#0284c7", "#e0f2fe"),
+        "emerald_pro": ("#064e3b", "#059669", "#10b981", "#d1fae5"),
+        "crimson_gold": ("#450a0a", "#b91c1c", "#d97706", "#fef3c7"),
     }
-    dark, primary, accent, soft = themes.get(theme, themes["teal_glass"])
+    dark, primary, accent, soft = themes.get(theme, themes["royal_indigo"])
     photo_el = (
         f'<img src="{photo_src}" alt="Photo" style="width:100%;height:100%;object-fit:cover;" referrerpolicy="no-referrer"/>'
         if photo_src else
@@ -432,8 +453,8 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
 
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
       @page {{ size: A4 portrait; margin: 12mm; }}
-      body {{ font-family: "Plus Jakarta Sans", "Nirmala UI", Arial, sans-serif; background: #f1f5f9; margin: 0; padding: 18px; }}
-      .card {{ width: 450px; margin: auto; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 22px 48px rgba(15,23,42,.18); border: 1px solid #e2e8f0; }}
+      body {{ font-family: "Inter", "Nirmala UI", Arial, sans-serif; background: #f8fafc; margin: 0; padding: 18px; }}
+      .card {{ width: 450px; margin: auto; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px rgba(15,23,42,.14); border: 1px solid #e2e8f0; }}
       .top {{ background: linear-gradient(135deg, {dark} 0%, {primary} 60%, {accent} 100%); color: #fff; padding: 15px 18px; display: flex; align-items: center; gap: 12px; }}
       .logo-wrap {{ background: rgba(255,255,255,.96); border-radius: 12px; padding: 4px; display: flex; align-items: center; justify-content: center; }}
       .logo-wrap img {{ width: 42px !important; height: 42px !important; }}
@@ -489,7 +510,7 @@ def build_printable_enrollment_form_html(heading, reg_no, row_dict):
     mobile = _pick_field(row_dict, ["mobile", "phone", "whatsapp", "contact"], exclude=["parent", "guardian", "father", "mother"])
     community = _pick_field(row_dict, ["community", "caste", "category"]).upper()
     email = _pick_field(row_dict, ["email", "e-mail", "mail"])
-    address = _pick_field(row_dict, ["address", "residential"])
+    address = _pick_field(row_dict, ["residential address", "permanent address", "communication address", "address"], exclude=["email", "e-mail", "mail"])
     district = _pick_field(row_dict, ["district"])
     pincode = _pick_field(row_dict, ["pin", "pincode", "postal"])
     aadhar = _pick_field(row_dict, ["aadhar", "aadhaar", "uid"])
@@ -503,11 +524,11 @@ def build_printable_enrollment_form_html(heading, reg_no, row_dict):
     photo_src = _resolve_photo_src(row_dict.get("_photo_b64") or _pick_field(row_dict, ["photo", "passport", "picture", "image"], exclude=["sign"]))
     sign_src = _resolve_photo_src(row_dict.get("_sign_b64") or _pick_field(row_dict, ["signature", "sign"]))
 
-    sslc_yr, sslc_med = _pick_field(row_dict, ["sslc year", "10th year", "sslc passing"]), _pick_field(row_dict, ["sslc medium", "10th medium"])
-    hsc_yr, hsc_med = _pick_field(row_dict, ["hsc year", "12th year", "hsc passing"]), _pick_field(row_dict, ["hsc medium", "12th medium"])
-    ug_yr, ug_med = _pick_field(row_dict, ["graduate year", "ug year", "degree year"]), _pick_field(row_dict, ["graduate medium", "ug medium", "degree medium"])
-    pg_yr, pg_med = _pick_field(row_dict, ["post graduate year", "pg year"]), _pick_field(row_dict, ["post graduate medium", "pg medium"])
-    prof_yr, prof_med = _pick_field(row_dict, ["professional year", "be year", "b.e year"]), _pick_field(row_dict, ["professional medium", "be medium", "b.e medium"])
+    sslc_yr, sslc_med = _pick_edu_pair(row_dict, ["sslc", "10th", "10 th", "x std"])
+    hsc_yr, hsc_med = _pick_edu_pair(row_dict, ["hsc", "12th", "12 th", "xii", "higher secondary"])
+    ug_yr, ug_med = _pick_edu_pair(row_dict, ["graduate", "ug", "u.g", "degree", "b.a", "b.sc", "b.com"], exclude_kws=["post", "pg", "p.g"])
+    pg_yr, pg_med = _pick_edu_pair(row_dict, ["post graduate", "postgraduate", "pg", "p.g", "m.a", "m.sc", "m.com"])
+    prof_yr, prof_med = _pick_edu_pair(row_dict, ["professional", "b.e", "b.tech", "mbbs", "ph.d", "diploma", "engineering"])
 
     comm_html = "".join(
         f"<span style='margin-right:10px;'>{'&#9745;' if community == c else '&#9744;'} {c}</span>"
@@ -1095,7 +1116,7 @@ def build_whatsapp_result_url(rec, test_name, exam_date="", rank=None, total_q=2
 
 def render_single_persistent_whatsapp_button(test_id, rec, wa_url):
     if not wa_url: return
-    components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:2px 0;font-family:system-ui,Arial,sans-serif}}.wa-btn{{display:block;width:100%;box-sizing:border-box;text-align:center;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0d9488,#16a34a)}}.wa-btn.resent{{background:#475569}}</style></head><body><a id="w" class="wa-btn" target="DECGC_WA_SENDER" onclick="m()">📲 Send Result on WhatsApp</a><script>const k={json.dumps(f"decgc_wa_sent_{test_id}_{rec['id']}")},u={json.dumps(wa_url)},mb={json.dumps(clean_10_digit_mobile(rec.get('Mobile No','')))},e=document.getElementById("w");e.href=u;function r(){{let s=false;try{{s=localStorage.getItem(k)==="1"}}catch(x){{}}e.className=s?"wa-btn resent":"wa-btn";e.innerText=(s?"✅ Sent — Resend on WhatsApp (":"📲 Send Result on WhatsApp (")+mb+")"}}function m(){{try{{localStorage.setItem(k,"1")}}catch(x){{}}setTimeout(r,100);return true}}r();</script></body></html>""", height=48, scrolling=False)
+    components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:2px 0;font-family:system-ui,Arial,sans-serif}}.wa-btn{{display:block;width:100%;box-sizing:border-box;text-align:center;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;color:#fff;background:#16a34a}}.wa-btn.resent{{background:#475569}}</style></head><body><a id="w" class="wa-btn" target="DECGC_WA_SENDER" onclick="m()">📲 Send Result on WhatsApp</a><script>const k={json.dumps(f"decgc_wa_sent_{test_id}_{rec['id']}")},u={json.dumps(wa_url)},mb={json.dumps(clean_10_digit_mobile(rec.get('Mobile No','')))},e=document.getElementById("w");e.href=u;function r(){{let s=false;try{{s=localStorage.getItem(k)==="1"}}catch(x){{}}e.className=s?"wa-btn resent":"wa-btn";e.innerText=(s?"✅ Sent — Resend on WhatsApp (":"📲 Send Result on WhatsApp (")+mb+")"}}function m(){{try{{localStorage.setItem(k,"1")}}catch(x){{}}setTimeout(r,100);return true}}r();</script></body></html>""", height=48, scrolling=False)
 
 def render_bulk_whatsapp_launcher(test_id, records, test_name, exam_date, total_q, marks_per_q, extra_note=""):
     ranked_sorted = sorted(records, key=lambda x: (x["Total Marks"], x["Correct"]), reverse=True)
@@ -1112,7 +1133,7 @@ def render_bulk_whatsapp_launcher(test_id, records, test_name, exam_date, total_
         st.caption(f"ℹ️ {skipped_count} பதிவுகளில் சரியான 10 இலக்க Mobile Number இல்லாததால் பட்டியலில் சேர்க்கப்படவில்லை.")
     items_json = json.dumps(queue_items, ensure_ascii=False).replace("</", "<\\/")
     html_code = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-body{{font-family:system-ui,Arial,sans-serif;margin:0;padding:12px;background:#f8fafc;color:#0f172a}}.toolbar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px}}.btn{{border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}}.btn:disabled{{opacity:.45;cursor:not-allowed}}.btn-next{{background:#0d9488;color:#fff}}.btn-bulk{{background:#0284c7;color:#fff}}.btn-pause{{background:#f59e0b;color:#fff}}.btn-stop{{background:#ef4444;color:#fff}}.btn-reset{{background:#e2e8f0;color:#334155}}.btn-single{{background:#25d366;color:#fff;padding:5px 11px;font-size:12.5px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600}}.btn-single.sent{{background:#64748b}}select{{padding:7px 9px;border-radius:7px;border:1px solid #cbd5e1;font-size:12.5px;background:#fff}}.status-bar{{font-size:13px;font-weight:700;color:#1e293b;margin-left:auto}}.tip{{font-size:12px;color:#334155;margin-bottom:10px;background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 11px;border-radius:8px}}.popup-alert{{display:none;font-size:12.5px;color:#991b1b;margin-bottom:10px;background:#fef2f2;border:1px solid #fecaca;padding:8px 11px;border-radius:8px;font-weight:600}}.table-wrap{{max-height:290px;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px}}table{{width:100%;border-collapse:collapse;font-size:13px}}th,td{{padding:8px 10px;text-align:left;border-bottom:1px solid #f1f5f9}}th{{background:#f1f5f9;position:sticky;top:0;font-weight:700;color:#334155}}tr.row-sent{{background:#f0fdf4}}tr.row-active{{background:#fef3c7}}.badge{{padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:600}}.badge-pending{{background:#e2e8f0;color:#475569}}.badge-sent{{background:#dcfce7;color:#15803d}}
+body{{font-family:system-ui,Arial,sans-serif;margin:0;padding:12px;background:#f8fafc;color:#0f172a}}.toolbar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;padding:12px;border-radius:12px;border:1px solid #e2e8f0;margin-bottom:10px}}.btn{{border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}}.btn:disabled{{opacity:.45;cursor:not-allowed}}.btn-next{{background:#16a34a;color:#fff}}.btn-bulk{{background:#4f46e5;color:#fff}}.btn-pause{{background:#f59e0b;color:#fff}}.btn-stop{{background:#ef4444;color:#fff}}.btn-reset{{background:#e2e8f0;color:#334155}}.btn-single{{background:#25d366;color:#fff;padding:5px 11px;font-size:12.5px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600}}.btn-single.sent{{background:#64748b}}select{{padding:7px 9px;border-radius:7px;border:1px solid #cbd5e1;font-size:12.5px;background:#fff}}.status-bar{{font-size:13px;font-weight:700;color:#1e293b;margin-left:auto}}.tip{{font-size:12px;color:#334155;margin-bottom:10px;background:#eef2ff;border:1px solid #c7d2fe;padding:8px 11px;border-radius:8px}}.popup-alert{{display:none;font-size:12.5px;color:#991b1b;margin-bottom:10px;background:#fef2f2;border:1px solid #fecaca;padding:8px 11px;border-radius:8px;font-weight:600}}.table-wrap{{max-height:290px;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px}}table{{width:100%;border-collapse:collapse;font-size:13px}}th,td{{padding:8px 10px;text-align:left;border-bottom:1px solid #f1f5f9}}th{{background:#f1f5f9;position:sticky;top:0;font-weight:700;color:#334155}}tr.row-sent{{background:#f0fdf4}}tr.row-active{{background:#fef3c7}}.badge{{padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:600}}.badge-pending{{background:#e2e8f0;color:#475569}}.badge-sent{{background:#dcfce7;color:#15803d}}
 </style></head><body>
 <div class="toolbar"><a id="nextStepBtn" class="btn btn-next" href="{queue_items[0]['url']}" target="DECGC_WA_SENDER" onclick="handleNextClick()">⏭️ Send Next</a>
 <button id="startBtn" class="btn btn-bulk" onclick="startBulkSend()">🚀 Auto-Open All</button>
@@ -1130,7 +1151,7 @@ const gKey=i=>"decgc_wa_sent_"+testId+"_"+candidates[i].id;
 const isSent=i=>{{try{{return localStorage.getItem(gKey(i))==="1"}}catch(e){{return false}}}};
 const setSent=(i,v)=>{{try{{v?localStorage.setItem(gKey(i),"1"):localStorage.removeItem(gKey(i))}}catch(e){{}}}};
 function findNext(s){{for(let i=s;i<candidates.length;i++)if(!isSent(i))return i;for(let i=0;i<candidates.length;i++)if(!isSent(i))return i;return -1}}
-function updNext(){{const b=document.getElementById("nextStepBtn"),n=findNext(0);if(n===-1){{b.innerText="✅ All Sent ("+candidates.length+"/"+candidates.length+")";b.style.background="#64748b";b.removeAttribute("href")}}else{{const c=candidates[n];b.href=c.url;b.style.background="#0d9488";b.innerText=`⏭️ Send Next (${{n+1}}/${{candidates.length}}: ${{c.name}})`}}}}
+function updNext(){{const b=document.getElementById("nextStepBtn"),n=findNext(0);if(n===-1){{b.innerText="✅ All Sent ("+candidates.length+"/"+candidates.length+")";b.style.background="#64748b";b.removeAttribute("href")}}else{{const c=candidates[n];b.href=c.url;b.style.background="#16a34a";b.innerText=`⏭️ Send Next (${{n+1}}/${{candidates.length}}: ${{c.name}})`}}}}
 function renderTable(){{const tb=document.getElementById("candBody");tb.innerHTML="";let sc=0;candidates.forEach((c,i)=>{{const s=isSent(i);if(s)sc++;const tr=document.createElement("tr");tr.className=i===activeRow?"row-active":(s?"row-sent":"");tr.innerHTML=`<td><b>#${{c.rank}}</b></td><td>${{c.reg}}</td><td><b>${{c.name}}</b></td><td>${{c.mobile}}</td><td><b>${{c.marks}}</b></td><td><span class="badge ${{s?'badge-sent':'badge-pending'}}">${{s?'Sent ✅':'Pending'}}</span></td><td><a class="btn-single ${{s?'sent':''}}" href="${{c.url}}" target="DECGC_WA_SENDER" onclick="markSingle(${{i}})">${{s?'📲 Resend':'📲 Send'}}</a></td>`;tb.appendChild(tr)}});document.getElementById("progressText").innerText=`Sent: ${{sc}} / ${{candidates.length}}`;updNext()}}
 function handleNextClick(){{const n=findNext(0);if(n===-1)return false;activeRow=n;setSent(n,true);setTimeout(renderTable,120);return true}}
 function markSingle(i){{activeRow=i;setSent(i,true);setTimeout(renderTable,120);return true}}
@@ -1189,7 +1210,7 @@ print("முடிந்தது!")
 
 def render_swipe_gesture_pad(current_idx, total_count, current_title):
     if total_count <= 1: return
-    components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:0;font-family:system-ui,Arial,sans-serif;user-select:none}}.z{{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px dashed #0d9488;border-radius:12px;padding:10px 14px;text-align:center;color:#115e59;cursor:grab;touch-action:pan-y}}.m{{font-size:13.5px;font-weight:700}}.s{{font-size:11.5px;color:#0f766e;margin-top:2px}}</style></head><body><div id="b" class="z"><div id="t" class="m">👈 Swipe Right-to-Left for Next Result ({current_idx+1} / {total_count}) 👉</div><div class="s">{_esc(current_title)}</div></div><script>const b=document.getElementById("b"),t=document.getElementById("t");let sx=null,sy=null;function clk(l){{try{{for(const x of window.parent.document.querySelectorAll("button"))if(x.offsetParent!==null&&x.innerText&&x.innerText.includes(l)&&!x.disabled){{x.click();return}}}}catch(e){{}}}}function end(ex,ey){{if(sx===null)return;const dx=sx-ex,dy=Math.abs((sy||0)-ey);sx=sy=null;if(Math.abs(dx)>42&&Math.abs(dx)>dy){{if(dx>0){{t.innerText="⏭️ அடுத்த மாணவரின் Result...";b.style.background="#ccfbf1";clk("Next ➡️")}}else{{t.innerText="⏮️ முந்தைய மாணவரின் Result...";b.style.background="#fef3c7";clk("⬅️ Previous")}}}}}}b.addEventListener("touchstart",e=>{{if(e.touches.length===1){{sx=e.touches[0].clientX;sy=e.touches[0].clientY}}}},{{passive:true}});b.addEventListener("touchend",e=>{{if(e.changedTouches.length===1)end(e.changedTouches[0].clientX,e.changedTouches[0].clientY)}},{{passive:true}});b.addEventListener("mousedown",e=>{{sx=e.clientX;sy=e.clientY}});b.addEventListener("mouseup",e=>end(e.clientX,e.clientY));</script></body></html>""", height=62, scrolling=False)
+    components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:0;font-family:system-ui,Arial,sans-serif;user-select:none}}.z{{background:#eef2ff;border:1.5px dashed #4f46e5;border-radius:12px;padding:10px 14px;text-align:center;color:#312e81;cursor:grab;touch-action:pan-y}}.m{{font-size:13.5px;font-weight:700}}.s{{font-size:11.5px;color:#4338ca;margin-top:2px}}</style></head><body><div id="b" class="z"><div id="t" class="m">👈 Swipe Right-to-Left for Next Result ({current_idx+1} / {total_count}) 👉</div><div class="s">{_esc(current_title)}</div></div><script>const b=document.getElementById("b"),t=document.getElementById("t");let sx=null,sy=null;function clk(l){{try{{for(const x of window.parent.document.querySelectorAll("button"))if(x.offsetParent!==null&&x.innerText&&x.innerText.includes(l)&&!x.disabled){{x.click();return}}}}catch(e){{}}}}function end(ex,ey){{if(sx===null)return;const dx=sx-ex,dy=Math.abs((sy||0)-ey);sx=sy=null;if(Math.abs(dx)>42&&Math.abs(dx)>dy){{if(dx>0){{t.innerText="⏭️ அடுத்த மாணவரின் Result...";b.style.background="#dcfce7";clk("Next ➡️")}}else{{t.innerText="⏮️ முந்தைய மாணவரின் Result...";b.style.background="#fef3c7";clk("⬅️ Previous")}}}}}}b.addEventListener("touchstart",e=>{{if(e.touches.length===1){{sx=e.touches[0].clientX;sy=e.touches[0].clientY}}}},{{passive:true}});b.addEventListener("touchend",e=>{{if(e.changedTouches.length===1)end(e.changedTouches[0].clientX,e.changedTouches[0].clientY)}},{{passive:true}});b.addEventListener("mousedown",e=>{{sx=e.clientX;sy=e.clientY}});b.addEventListener("mouseup",e=>end(e.clientX,e.clientY));</script></body></html>""", height=62, scrolling=False)
 
 # ==========================================================
 # OpenCV OMR Detection & Evaluation Engine
@@ -1444,14 +1465,13 @@ if app_mode == "enrollment":
     total_enrolled = len(df_enr)
 
     if total_enrolled == 0:
-        st.markdown(f"<div class='ad-card'><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>0</div><div class='ad-card-sub'>Auto-Synced from Google Form</div></div>", unsafe_allow_html=True)
+        st.markdown("<div class='ad-card'><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>0</div><div class='ad-card-sub'>Auto-Synced from Google Form</div></div>", unsafe_allow_html=True)
         st.write("")
         st.info("இடதுபுறத்தில் உள்ள **Sync Now from Google Form** பட்டனை அழுத்தவும் அல்லது CSV கோப்பை Upload செய்யவும்.")
     else:
         if "Study_Circle_Reg_No" not in df_enr.columns:
             df_enr.insert(0, "Study_Circle_Reg_No", [f"{reg_prefix}{int(start_num) + i:04d}" for i in range(total_enrolled)])
 
-        # Date-wise filter detection
         date_col_name, parsed_dates = _detect_enrollment_date_series(df_enr)
         view_enr = df_enr.copy()
 
@@ -1495,7 +1515,7 @@ if app_mode == "enrollment":
         else:
             c_sel, c_theme = st.columns([2.2, 1])
             sel_reg = c_sel.selectbox("Select Student Registration Number", view_enr["Study_Circle_Reg_No"].tolist(), key="enr_sel_reg_box")
-            theme_labels = {"teal_glass": "Teal Glass", "obsidian_gold": "Obsidian Gold", "sunset_coral": "Sunset Coral", "royal_indigo": "Royal Indigo"}
+            theme_labels = {"royal_indigo": "Royal Indigo", "slate_navy": "Slate Navy", "emerald_pro": "Emerald Pro", "crimson_gold": "Crimson Gold"}
             card_theme = c_theme.selectbox("ID Card Theme", list(theme_labels.keys()), format_func=lambda k: theme_labels[k], key="enr_card_theme")
             sel_row = view_enr[view_enr["Study_Circle_Reg_No"] == sel_reg].iloc[0].to_dict()
             id_card_html = build_trendy_id_card_html(form_heading, sel_reg, sel_row, theme=card_theme)
