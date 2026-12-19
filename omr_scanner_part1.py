@@ -1,548 +1,544 @@
-import streamlit as st
-import streamlit.components.v1 as components
-import cv2
+import io
+import os
+import json
+import base64
+import urllib.parse
+from datetime import datetime
+
+import requests
 import numpy as np
 import pandas as pd
-import json
-import os
-import math
-import base64
-import shutil
-import hashlib
-import urllib.request
-from datetime import datetime
-from itertools import combinations
-from urllib.parse import quote
+import streamlit as st
+from PIL import Image
 
 try:
-    import pymupdf as fitz
-except ImportError:
-    try:
-        import fitz
-    except ImportError:
-        fitz = None
+    import cv2
+    HAS_CV2 = True
+except Exception:
+    HAS_CV2 = False
 
-APP_LOGO_FILE = "app_logo.png"
-
+# ---------------- PAGE CONFIG ----------------
 st.set_page_config(
-    page_title="AssessDesk",
-    page_icon=APP_LOGO_FILE if os.path.exists(APP_LOGO_FILE) else "📋",
+    page_title="AssessDesk — Enrollment & OMR Suite",
+    page_icon="📘",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
-GLOBAL_LAYOUT_FILE = "omr_part1_layout.json"
-TESTS_ROOT = "saved_tests"
-os.makedirs(TESTS_ROOT, exist_ok=True)
-TESTS_INDEX_FILE = os.path.join(TESTS_ROOT, "tests_index.json")
-ENROLLMENT_CACHE_FILE = os.path.join(TESTS_ROOT, "enrollment_cache.json")
-
-
-def inject_custom_ui_theme():
-    st.markdown(
-        '<style>'
-        '@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap");'
-        'html, body, [class*="css"] { font-family: "Inter", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, sans-serif; }'
-        '.stApp { background-color: #f1f5f9; }'
-        '.block-container { padding-top: 1.15rem !important; padding-bottom: 2.5rem !important; max-width: 1320px; }'
-        'section[data-testid="stSidebar"] { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border-right: 1px solid #e2e8f0; }'
-        'section[data-testid="stSidebar"] h2 { font-size: 1.02rem !important; font-weight: 700 !important; color: #1e3a8a !important; margin-bottom: 0.4rem !important; }'
-        '.hero-banner { background: linear-gradient(135deg, #0b132b 0%, #1e3a8a 55%, #0284c7 100%); border-radius: 18px; padding: 22px 28px; color: #ffffff; box-shadow: 0 12px 28px -6px rgba(30, 58, 138, 0.28); margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid rgba(255, 255, 255, 0.14); }'
-        '.hero-left { display: flex; align-items: center; gap: 18px; }'
-        '.hero-logo { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); border: 2px solid rgba(255, 255, 255, 0.22); flex-shrink: 0; }'
-        '.hero-title { font-size: 1.72rem; font-weight: 800; margin: 0; line-height: 1.2; color: #ffffff; }'
-        '.hero-sub { font-size: 0.88rem; color: #bae6fd; margin-top: 6px; font-weight: 500; }'
-        '.hero-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }'
-        '.status-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255, 255, 255, 0.18); color: #f8fafc; }'
-        '.pill-ok { background: rgba(22, 163, 74, 0.28); border-color: rgba(74, 222, 128, 0.55); color: #dcfce7; }'
-        '.pill-warn { background: rgba(217, 119, 6, 0.30); border-color: rgba(251, 191, 36, 0.55); color: #fef3c7; }'
-        '.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }'
-        '.kpi-card { background: #ffffff; border-radius: 14px; padding: 14px 18px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); border-left: 4px solid #2563eb; }'
-        '.kpi-card.green { border-left-color: #16a34a; }'
-        '.kpi-card.amber { border-left-color: #f59e0b; }'
-        '.kpi-card.purple { border-left-color: #7c3aed; }'
-        '.kpi-label { font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }'
-        '.kpi-value { font-size: 1.25rem; font-weight: 800; color: #0f172a; line-height: 1.2; }'
-        '.kpi-foot { font-size: 12px; color: #475569; margin-top: 4px; font-weight: 500; }'
-        'div[data-testid="stRadio"] > div[role="radiogroup"] { background: #ffffff; padding: 6px; border-radius: 14px; border: 1px solid #e2e8f0; gap: 6px; }'
-        'div[data-testid="stRadio"] > div[role="radiogroup"] > label { border-radius: 10px !important; padding: 8px 16px !important; margin: 0 !important; }'
-        'div[data-testid="stRadio"] > div[role="radiogroup"] > label > div:first-child { display: none !important; }'
-        '</style>',
-        unsafe_allow_html=True
-    )
-
-
-def _get_logo_html_tag():
-    if os.path.exists(APP_LOGO_FILE):
-        try:
-            with open(APP_LOGO_FILE, "rb") as f:
-                b64 = base64.b64encode(f.read()).decode("utf-8")
-            return f'<img src="data:image/png;base64,{b64}" class="hero-logo" alt="AssessDesk Logo"/>'
-        except Exception:
-            pass
-    return ""
-
-
-def _esc(val):
-    return (
-        str(val or "")
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace('"', "&quot;")
-    )
-
-
-def render_hero_banner(drive_ok, ai_ok, enroll_ok):
-    logo_html = _get_logo_html_tag()
-    drive_pill = (
-        '<span class="status-pill pill-ok">☁️ Drive Auto-Backup & Restore: ON</span>'
-        if drive_ok else '<span class="status-pill pill-warn">☁️ Drive Backup: Setup Needed</span>'
-    )
-    ai_pill = (
-        '<span class="status-pill pill-ok">✍️ AI Name Reader: Active</span>'
-        if ai_ok else '<span class="status-pill pill-warn">✍️ AI Name Reader: Off</span>'
-    )
-    enr_pill = (
-        '<span class="status-pill pill-ok">📝 Enrollment Auto-Sync: ON</span>'
-        if enroll_ok else '<span class="status-pill pill-warn">📝 Enrollment Sync: Offline/CSV</span>'
-    )
-    banner_html = (
-        f'<div class="hero-banner">'
-        f'<div class="hero-left">{logo_html}'
-        f'<div><h1 class="hero-title">AssessDesk</h1>'
-        f'<div class="hero-sub">Student Enrollment &amp; Printable Forms • Custom OMR Generator • Instant Evaluation • WhatsApp Result Desk</div>'
-        f'</div></div>'
-        f'<div class="hero-pills">{enr_pill}{drive_pill}{ai_pill}</div>'
-        f'</div>'
-    )
-    st.markdown(banner_html, unsafe_allow_html=True)
-
-
-def render_kpi_grid(cards):
-    parts = ['<div class="kpi-grid">']
-    for c in cards:
-        cls = f'kpi-card {c.get("cls", "")}'.strip()
-        parts.append(
-            f'<div class="{cls}">'
-            f'<div class="kpi-label">{_esc(c["label"])}</div>'
-            f'<div class="kpi-value">{_esc(c["value"])}</div>'
-            f'<div class="kpi-foot">{_esc(c["foot"])}</div>'
-            f'</div>'
-        )
-    parts.append('</div>')
-    st.markdown("".join(parts), unsafe_allow_html=True)
-
-
-# ==========================================================
-# Secrets Helpers
-# ==========================================================
-def get_enrollment_webhook_config():
+# ---------------- SECRETS ----------------
+def get_secret(key, default=""):
     try:
-        url = str(st.secrets.get("ENROLLMENT_WEBHOOK_URL", "")).strip()
-        token = str(st.secrets.get("ENROLLMENT_WEBHOOK_TOKEN", "")).strip()
-        return url, token
+        return str(st.secrets.get(key, default)).strip()
     except Exception:
-        return "", ""
+        return str(os.environ.get(key, default)).strip()
 
+ENROLLMENT_WEBHOOK_URL = get_secret("ENROLLMENT_WEBHOOK_URL")
+ENROLLMENT_WEBHOOK_TOKEN = get_secret("ENROLLMENT_WEBHOOK_TOKEN", "AD_SEC_2027")
+GDRIVE_WEBHOOK_URL = get_secret("GDRIVE_WEBHOOK_URL")
+DRIVE_FOLDER_ID = get_secret("DRIVE_FOLDER_ID")
+GEMINI_API_KEY = get_secret("GEMINI_API_KEY")
 
-def get_gdrive_webhook_config():
+# ---------------- STYLING ----------------
+st.markdown("""
+<style>
+.hero-box {
+    background: linear-gradient(135deg, #0b1933 0%, #142b55 100%);
+    padding: 22px 26px;
+    border-radius: 14px;
+    color: #ffffff;
+    margin-bottom: 18px;
+}
+.hero-title {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 0.4px;
+}
+.hero-sub {
+    font-size: 14px;
+    color: #cbd5e1;
+    margin: 4px 0 14px 0;
+}
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.pill {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #f8fafc;
+}
+.pill-on {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: #a7f3d0;
+}
+.metric-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.metric-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+.metric-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-top: 4px;
+}
+.metric-sub {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- SESSION STATE ----------------
+if "enrolled_df" not in st.session_state:
+    st.session_state.enrolled_df = pd.DataFrame()
+if "tests_list" not in st.session_state:
+    st.session_state.tests_list = ["Mock Test 1"]
+if "active_test" not in st.session_state:
+    st.session_state.active_test = "Mock Test 1"
+if "answer_keys" not in st.session_state:
+    st.session_state.answer_keys = {}  # {test_name: {q_no: ans}}
+if "scan_history" not in st.session_state:
+    st.session_state.scan_history = {}  # {test_name: [dict, ...]}
+if "restored_tests" not in st.session_state:
+    st.session_state.restored_tests = set()
+
+# ---------------- HELPER FUNCTIONS ----------------
+def safe_test_id(test_name: str) -> str:
+    return "".join(c.lower() if c.isalnum() else "_" for c in test_name).strip("_") or "mock_test_1"
+
+def fetch_enrollment_records():
+    if not ENROLLMENT_WEBHOOK_URL:
+        return None, "Secrets-ல் ENROLLMENT_WEBHOOK_URL அமைக்கப்படவில்லை."
     try:
-        webhook_url = str(st.secrets.get("GDRIVE_WEBHOOK_URL", "")).strip()
-        folder_id = str(st.secrets.get("DRIVE_FOLDER_ID", "")).strip()
-        if not webhook_url:
-            return "", "", "Secrets-ல் GDRIVE_WEBHOOK_URL காணப்படவில்லை."
-        if not folder_id:
-            return "", "", "Secrets-ல் DRIVE_FOLDER_ID காணப்படவில்லை."
-        return webhook_url, folder_id, ""
-    except Exception as e:
-        return "", "", f"{type(e).__name__}: {e}"
-
-
-def get_gemini_api_key():
-    try:
-        return str(st.secrets.get("GEMINI_API_KEY", "")).strip()
-    except Exception:
-        return ""
-
-
-# ==========================================================
-# Enrollment Webhook, Auto-Recovery & Printable Form (CBD20270001)
-# ==========================================================
-def _pick_field(row, candidates_keys):
-    lower_map = {str(k).strip().lower(): v for k, v in row.items()}
-    for ck in candidates_keys:
-        ck_l = ck.lower()
-        for hk, hv in lower_map.items():
-            if ck_l in hk and str(hv).strip():
-                return str(hv).strip()
-    return ""
-
-
-def normalize_enrollment_records(raw_rows, reg_prefix="CBD2027", start_num=1):
-    normalized = []
-    cur_num = max(1, int(start_num))
-
-    for row in raw_rows:
-        existing_reg = _pick_field(row, ["study_circle_reg_no", "study circle reg", "registration number", "reg no"]).upper()
-        if existing_reg.startswith(reg_prefix.upper()):
-            reg_no = existing_reg
-            tail = existing_reg[len(reg_prefix):]
-            if tail.isdigit():
-                cur_num = max(cur_num, int(tail) + 1)
+        params = {"token": ENROLLMENT_WEBHOOK_TOKEN} if ENROLLMENT_WEBHOOK_TOKEN else {}
+        resp = requests.get(ENROLLMENT_WEBHOOK_URL, params=params, timeout=20)
+        resp.raise_for_status()
+        data = resp.json()
+        if isinstance(data, dict) and "records" in data:
+            records = data["records"]
+        elif isinstance(data, list):
+            records = data
         else:
-            reg_no = f"{reg_prefix.upper()}{cur_num:04d}"
-            cur_num += 1
-
-        normalized.append({
-            "reg_no": reg_no,
-            "study_circle_reg_no": _pick_field(row, ["study circle registration number"]) or reg_no,
-            "timestamp": _pick_field(row, ["timestamp"]),
-            "email": _pick_field(row, ["email address", "email id", "email"]),
-            "course_name": _pick_field(row, ["course name", "course"]),
-            "full_name": _pick_field(row, ["full name", "candidate name", "name"]),
-            "gender": _pick_field(row, ["gender"]),
-            "dob": _pick_field(row, ["date of birth", "dob"]),
-            "age": _pick_field(row, ["age"]),
-            "mobile": _pick_field(row, ["mobile number", "mobile", "phone"]),
-            "community": _pick_field(row, ["community", "caste"]),
-            "address": _pick_field(row, ["address"]),
-            "district": _pick_field(row, ["district"]),
-            "pincode": _pick_field(row, ["pin code", "pincode", "pin"]),
-            "diff_abled": _pick_field(row, ["differently abled", "disability"]),
-            "parent_info": _pick_field(row, ["parent", "guardian"]),
-            "sslc_yr": _pick_field(row, ["sslc year", "10th year"]),
-            "sslc_med": _pick_field(row, ["sslc medium", "10th medium"]),
-            "hsc_yr": _pick_field(row, ["hsc year", "12th year"]),
-            "hsc_med": _pick_field(row, ["hsc medium", "12th medium"]),
-            "ug_qual": _pick_field(row, ["graduate qualification", "ug qualification", "degree"]) or "Graduate",
-            "ug_yr": _pick_field(row, ["graduate year", "ug year"]),
-            "ug_med": _pick_field(row, ["graduate medium", "ug medium"]),
-            "pg_qual": _pick_field(row, ["post graduate qualification", "pg qualification"]) or "Post Graduate",
-            "pg_yr": _pick_field(row, ["post graduate year", "pg year"]),
-            "pg_med": _pick_field(row, ["post graduate medium", "pg medium"]),
-            "prof_qual": _pick_field(row, ["professional qualification", "professional"]) or "Professional",
-            "prof_yr": _pick_field(row, ["professional year"]),
-            "prof_med": _pick_field(row, ["professional medium"]),
-            "exam_reg_no": _pick_field(row, ["prelims", "tier 1", "mains", "registration number"]),
-            "medium": _pick_field(row, ["14) medium", "medium of instruction", "medium"]),
-            "mode_training": _pick_field(row, ["mode of training", "mode"]),
-            "photo_url": _pick_field(row, ["photo_direct_url", "passport size photo", "photo"]),
-            "sig_url": _pick_field(row, ["signature_direct_url", "signature"]),
-        })
-
-    return normalized
-
-
-def save_enrollment_cache(records):
-    try:
-        with open(ENROLLMENT_CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump(records, f, indent=2, ensure_ascii=False)
-    except Exception:
-        pass
-
-
-def load_enrollment_cache():
-    if os.path.exists(ENROLLMENT_CACHE_FILE):
-        try:
-            with open(ENROLLMENT_CACHE_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                if isinstance(data, list) and data:
-                    return data
-        except Exception:
-            pass
-    return []
-
-
-def fetch_enrollment_from_webhook(reg_prefix="CBD2027", start_num=1):
-    url, token = get_enrollment_webhook_config()
-    if not url:
-        return False, "Secrets-ல் ENROLLMENT_WEBHOOK_URL அமைக்கப்படவில்லை.", []
-    sep = "&" if "?" in url else "?"
-    full_url = f"{url}{sep}token={quote(token)}" if token else url
-    try:
-        req = urllib.request.Request(full_url, method="GET")
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            raw_txt = resp.read().decode("utf-8", errors="replace")
-        parsed = json.loads(raw_txt)
-        if isinstance(parsed, dict) and parsed.get("ok") is False:
-            return False, str(parsed.get("error") or "Webhook error"), []
-        raw_rows = parsed.get("records", []) if isinstance(parsed, dict) else []
-        norm_list = normalize_enrollment_records(raw_rows, reg_prefix=reg_prefix, start_num=start_num)
-        save_enrollment_cache(norm_list)
-        return True, f"{len(norm_list)} பதிவுகள் பெறப்பட்டன.", norm_list
+            return None, f"எதிர்பாராத பதில்: {str(data)[:180]}"
+        df = pd.DataFrame(records)
+        return df, f"{len(df)} மாணவர் பதிவுகள் Sync செய்யப்பட்டன."
     except Exception as e:
-        return False, f"{type(e).__name__}: {e}", []
+        return None, f"Sync பிழை: {e}"
 
+def sync_test_to_gdrive(test_name: str):
+    if not GDRIVE_WEBHOOK_URL or not DRIVE_FOLDER_ID:
+        return False, "Secrets-ல் GDRIVE_WEBHOOK_URL அல்லது DRIVE_FOLDER_ID இல்லை."
+    tid = safe_test_id(test_name)
+    history = st.session_state.scan_history.get(test_name, [])
+    history_filename = f"backup_{tid}_history.json"
+    csv_filename = f"backup_{tid}_results.csv"
 
-def auto_recover_enrollment_records(reg_prefix="CBD2027", start_num=1):
-    cached = load_enrollment_cache()
-    if cached:
-        return cached, "local"
-    url, _ = get_enrollment_webhook_config()
-    if url:
-        ok, _, fetched = fetch_enrollment_from_webhook(reg_prefix=reg_prefix, start_num=start_num)
-        if ok and fetched:
-            return fetched, "webhook"
-    return [], "none"
-
-
-def render_printable_enrollment_html(student_list, centre_heading="DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE"):
-    pages = []
-    for st_rec in student_list:
-        comm_upper = st_rec.get("community", "").upper()
-        comm_boxes = " ".join(
-            f'<span class="chk-item">{"☑" if comm_upper == c_opt else "☐"} {c_opt}</span>'
-            for c_opt in ["OC", "BC", "BCM", "MBC", "SC", "SCA", "ST"]
-        )
-        photo_html = (
-            f'<img src="{_esc(st_rec["photo_url"])}" alt="Photo" class="photo-img"/>'
-            if st_rec.get("photo_url")
-            else '<div class="photo-placeholder">Passport Photo<br/>(Not Uploaded)</div>'
-        )
-        sig_html = (
-            f'<img src="{_esc(st_rec["sig_url"])}" alt="Signature" class="sig-img"/>'
-            if st_rec.get("sig_url")
-            else '<div class="sig-placeholder">Candidate Signature</div>'
-        )
-        pages.append(
-            f'<div class="a4-page">'
-            f'<div class="top-header">'
-            f'<div><div class="tn-title">தமிழ்நாடு அரசு</div><div class="tn-sub">DEPARTMENT OF EMPLOYMENT AND TRAINING</div></div>'
-            f'<div class="top-center"><div class="centre-name">{_esc(centre_heading)}</div><div class="form-title">STUDENT REGISTRATION FORM</div></div>'
-            f'<div class="top-right"><div class="reg-badge">Reg No: <b>{_esc(st_rec["reg_no"])}</b></div><div class="ts-note">{_esc(st_rec.get("timestamp", ""))}</div></div>'
-            f'</div>'
-            f'<div class="course-row"><b>Course Name:</b> {_esc(st_rec.get("course_name", ""))}</div>'
-            f'<div class="bio-photo-grid">'
-            f'<div class="bio-col"><table class="info-table">'
-            f'<tr><td class="lbl">1) Full Name:</td><td><b>{_esc(st_rec.get("full_name", ""))}</b></td></tr>'
-            f'<tr><td class="lbl">2) Gender:</td><td>{_esc(st_rec.get("gender", ""))}</td></tr>'
-            f'<tr><td class="lbl">3) Date of Birth:</td><td>{_esc(st_rec.get("dob", ""))} | <b>Age:</b> {_esc(st_rec.get("age", ""))}</td></tr>'
-            f'<tr><td class="lbl">4) Mobile Number:</td><td>{_esc(st_rec.get("mobile", ""))}</td></tr>'
-            f'<tr><td class="lbl">5) Community:</td><td>{comm_boxes}</td></tr>'
-            f'<tr><td class="lbl">6) Email Id:</td><td>{_esc(st_rec.get("email", ""))}</td></tr>'
-            f'<tr><td class="lbl">7) Address:</td><td>{_esc(st_rec.get("address", ""))}</td></tr>'
-            f'<tr><td class="lbl">8) District:</td><td>{_esc(st_rec.get("district", ""))}</td></tr>'
-            f'<tr><td class="lbl">9) Aadhar Number:</td><td>[Aadhaar Redacted] &nbsp; <b>Pin:</b> {_esc(st_rec.get("pincode", ""))}</td></tr>'
-            f'<tr><td class="lbl">10) Differently Abled:</td><td>{_esc(st_rec.get("diff_abled", "No"))}</td></tr>'
-            f'<tr><td class="lbl">11) Parent / Guardian:</td><td>{_esc(st_rec.get("parent_info", ""))}</td></tr>'
-            f'</table></div>'
-            f'<div class="photo-col"><div class="photo-box">{photo_html}</div><div class="photo-cap">Recent Passport Photograph</div></div>'
-            f'</div>'
-            f'<div class="sec-heading">12) Educational Details:</div>'
-            f'<table class="edu-table"><thead><tr><th>S.No</th><th>Qualification</th><th>Year of Passing</th><th>Medium</th></tr></thead><tbody>'
-            f'<tr><td>1</td><td>SSLC</td><td>{_esc(st_rec.get("sslc_yr", ""))}</td><td>{_esc(st_rec.get("sslc_med", ""))}</td></tr>'
-            f'<tr><td>2</td><td>HSC</td><td>{_esc(st_rec.get("hsc_yr", ""))}</td><td>{_esc(st_rec.get("hsc_med", ""))}</td></tr>'
-            f'<tr><td>3</td><td>Graduate ({_esc(st_rec.get("ug_qual", ""))})</td><td>{_esc(st_rec.get("ug_yr", ""))}</td><td>{_esc(st_rec.get("ug_med", ""))}</td></tr>'
-            f'<tr><td>4</td><td>Post Graduate ({_esc(st_rec.get("pg_qual", ""))})</td><td>{_esc(st_rec.get("pg_yr", ""))}</td><td>{_esc(st_rec.get("pg_med", ""))}</td></tr>'
-            f'<tr><td>5</td><td>Professional ({_esc(st_rec.get("prof_qual", ""))})</td><td>{_esc(st_rec.get("prof_yr", ""))}</td><td>{_esc(st_rec.get("prof_med", ""))}</td></tr>'
-            f'</tbody></table>'
-            f'<table class="extra-table">'
-            f'<tr><td class="lbl">13) Prelims / Tier / Mains Reg No:</td><td>{_esc(st_rec.get("exam_reg_no", ""))}</td></tr>'
-            f'<tr><td class="lbl">14) Medium:</td><td>{_esc(st_rec.get("medium", ""))}</td></tr>'
-            f'<tr><td class="lbl">15) Mode of Training:</td><td>{_esc(st_rec.get("mode_training", ""))}</td></tr>'
-            f'</table>'
-            f'<div class="footer-grid">'
-            f'<div class="footer-box"><div class="f-title">OFFICE USE</div><div class="f-line">Study Circle Reg No: <b>{_esc(st_rec["reg_no"])}</b></div><div class="f-sign-space"></div><div class="f-cap">Signature of D.E.O / A.D / D.D</div></div>'
-            f'<div class="footer-box"><div class="f-title">CANDIDATE DECLARATION</div><div class="f-sig-wrap">{sig_html}</div><div class="f-cap">Signature of the Candidate</div></div>'
-            f'</div></div>'
-        )
-    return (
-        '<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"><title>Student Registration Forms</title>'
-        '<style>@page{size:A4 portrait;margin:8mm;}*{box-sizing:border-box;}body{margin:0;font-family:"Inter","Noto Sans Tamil",Arial,sans-serif;color:#0f172a;font-size:11px;}'
-        '.a4-page{width:100%;min-height:276mm;border:1.5px solid #1e293b;padding:10px 12px;page-break-after:always;}'
-        '.a4-page:last-child{page-break-after:auto;}.top-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #1e293b;padding-bottom:6px;margin-bottom:8px;}'
-        '.tn-title{font-weight:800;font-size:12px;color:#1e3a8a;}.tn-sub{font-size:9px;color:#334155;}.top-center{text-align:center;}.centre-name{font-size:11px;font-weight:800;}'
-        '.form-title{font-size:12.5px;font-weight:800;color:#1d4ed8;}.top-right{text-align:right;}.reg-badge{background:#eff6ff;border:1px solid #93c5fd;padding:3px 7px;border-radius:5px;}'
-        '.course-row{background:#f8fafc;border:1px solid #cbd5e1;padding:5px 8px;margin-bottom:8px;}.bio-photo-grid{display:flex;gap:10px;margin-bottom:8px;}.bio-col{flex:1;}'
-        '.photo-col{width:125px;display:flex;flex-direction:column;align-items:center;}.photo-box{width:115px;height:140px;border:1.2px solid #475569;display:flex;align-items:center;justify-content:center;overflow:hidden;}'
-        '.photo-img{width:100%;height:100%;object-fit:cover;}.info-table,.edu-table,.extra-table{width:100%;border-collapse:collapse;margin-bottom:8px;}'
-        '.info-table td,.extra-table td{border:1px solid #94a3b8;padding:4px 6px;}.info-table td.lbl,.extra-table td.lbl{width:34%;font-weight:600;background:#f8fafc;}'
-        '.edu-table th,.edu-table td{border:1px solid #64748b;padding:4px 6px;text-align:center;}.edu-table th{background:#e2e8f0;}'
-        '.footer-grid{display:flex;gap:12px;margin-top:8px;}.footer-box{flex:1;border:1px solid #64748b;padding:7px 9px;border-radius:4px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;}'
-        '.f-sig-wrap{height:48px;display:flex;align-items:center;justify-content:center;}.sig-img{max-height:44px;max-width:150px;object-fit:contain;}.f-cap{font-size:10px;font-weight:600;text-align:center;border-top:1px solid #cbd5e1;padding-top:3px;}'
-        '</style></head><body>' + "".join(pages) + '</body></html>'
-    )
-
-
-# ==========================================================
-# Drive Backup / Restore & Test Helpers
-# ==========================================================
-def post_payload_to_gdrive_webhook(payload_dict, timeout=25):
-    webhook_url, folder_id, cfg_err = get_gdrive_webhook_config()
-    if not webhook_url or not folder_id:
-        return False, cfg_err or "Webhook not configured"
-    body = dict(payload_dict)
-    body["folder_id"] = folder_id
-    raw_json = json.dumps(body, ensure_ascii=False).encode("utf-8")
-    try:
-        req = urllib.request.Request(webhook_url, data=raw_json, headers={"Content-Type": "application/json; charset=utf-8"}, method="POST")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            resp_text = resp.read().decode("utf-8", errors="replace").strip()
-        if not resp_text:
-            return True, "Synced"
-        parsed = json.loads(resp_text)
-        if isinstance(parsed, dict) and parsed.get("ok") is False:
-            return False, str(parsed.get("error") or "Apps Script returned ok=false")
-        return True, "Synced"
-    except Exception as e:
-        return False, f"{type(e).__name__}: {e}"
-
-
-def restore_history_from_gdrive(test_id, history_file):
-    webhook_url, folder_id, _ = get_gdrive_webhook_config()
-    if not webhook_url or not folder_id or not test_id:
-        return []
-    target_filename = f"backup_{test_id}_history.json"
-    sep = "&" if "?" in webhook_url else "?"
-    get_url = f"{webhook_url}{sep}action=restore&folder_id={quote(folder_id)}&filename={quote(target_filename)}"
-    try:
-        req = urllib.request.Request(get_url, method="GET")
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            raw_txt = resp.read().decode("utf-8", errors="replace").strip()
-        if not raw_txt:
-            return []
-        parsed = json.loads(raw_txt)
-        records = parsed.get("records") if isinstance(parsed, dict) else (parsed if isinstance(parsed, list) else [])
-        if isinstance(records, list) and records:
-            os.makedirs(os.path.dirname(history_file), exist_ok=True)
-            with open(history_file, "w", encoding="utf-8") as f:
-                json.dump(records, f, indent=2, ensure_ascii=False)
-            return records
-    except Exception:
-        pass
-    return []
-
-
-def sync_test_to_gdrive(test_id, test_name, exam_date, records):
-    webhook_url, folder_id, cfg_err = get_gdrive_webhook_config()
-    if not webhook_url or not folder_id:
-        return False, cfg_err or "Webhook not configured"
-    index_str = open(TESTS_INDEX_FILE, "r", encoding="utf-8").read() if os.path.exists(TESTS_INDEX_FILE) else ""
+    csv_text = pd.DataFrame(history).to_csv(index=False) if history else ""
     payload = {
-        "index_json": index_str,
-        "history_filename": f"backup_{test_id}_history.json",
-        "history_json": json.dumps(records, indent=2, ensure_ascii=False),
+        "folder_id": DRIVE_FOLDER_ID,
+        "index_json": json.dumps({"tests": st.session_state.tests_list}, ensure_ascii=False),
+        "history_filename": history_filename,
+        "history_json": json.dumps(history, ensure_ascii=False),
+        "csv_filename": csv_filename,
+        "csv_text": csv_text,
     }
-    return post_payload_to_gdrive_webhook(payload)
+    try:
+        resp = requests.post(GDRIVE_WEBHOOK_URL, json=payload, timeout=25)
+        resp.raise_for_status()
+        res = resp.json()
+        if res.get("ok"):
+            return True, f"Google Drive-ல் '{history_filename}' சேமிக்கப்பட்டது."
+        return False, f"Drive பிழை: {res.get('error', res)}"
+    except Exception as e:
+        return False, f"Drive Sync பிழை: {e}"
 
+def restore_test_from_gdrive(test_name: str):
+    if not GDRIVE_WEBHOOK_URL or not DRIVE_FOLDER_ID:
+        return False, "Drive Secrets அமைக்கப்படவில்லை."
+    tid = safe_test_id(test_name)
+    filename = f"backup_{tid}_history.json"
+    try:
+        resp = requests.get(
+            GDRIVE_WEBHOOK_URL,
+            params={"action": "restore", "folder_id": DRIVE_FOLDER_ID, "filename": filename},
+            timeout=20,
+        )
+        resp.raise_for_status()
+        res = resp.json()
+        if res.get("ok"):
+            records = res.get("records", [])
+            st.session_state.scan_history[test_name] = records
+            return True, f"Drive-லிருந்து {len(records)} பதிவுகள் Restore செய்யப்பட்டன."
+        return False, res.get("error", "Backup கோப்பு இல்லை.")
+    except Exception as e:
+        return False, f"Restore பிழை: {e}"
 
-def load_tests_index():
-    if os.path.exists(TESTS_INDEX_FILE):
+def ai_read_student_info(pil_img: Image.Image):
+    if not GEMINI_API_KEY:
+        return "", ""
+    try:
+        buf = io.BytesIO()
+        pil_img.convert("RGB").save(buf, format="JPEG", quality=85)
+        b64 = base64.b64encode(buf.getvalue()).decode("utf-8")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}"
+        prompt = (
+            "Extract the student's Name and Register Number from this OMR sheet image. "
+            "Return ONLY valid JSON: {\"name\": \"...\", \"reg_no\": \"...\"}. "
+            "If not found, leave empty string."
+        )
+        body = {
+            "contents": [{
+                "parts": [
+                    {"text": prompt},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": b64}}
+                ]
+            }]
+        }
+        r = requests.post(url, json=body, timeout=20)
+        if r.status_code == 200:
+            txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            txt = txt.replace("```json", "").replace("```", "").strip()
+            parsed = json.loads(txt)
+            return str(parsed.get("name", "")).strip(), str(parsed.get("reg_no", "")).strip()
+    except Exception:
+        pass
+    return "", ""
+
+def parse_answer_key_csv(uploaded_file):
+    df = pd.read_csv(uploaded_file)
+    cols = [c.strip().lower() for c in df.columns]
+    df.columns = cols
+    q_col = next((c for c in cols if c in ("qno", "q_no", "question", "question_no", "no", "q")), cols[0])
+    a_col = next((c for c in cols if c in ("answer", "ans", "key", "correct", "option")), cols[1] if len(cols) > 1 else cols[0])
+    key_map = {}
+    for _, row in df.iterrows():
         try:
-            tests = json.load(open(TESTS_INDEX_FILE, "r", encoding="utf-8"))
-            if tests:
-                return tests
+            q = int(float(row[q_col]))
+            ans = str(row[a_col]).strip().upper()
+            if ans:
+                key_map[q] = ans
         except Exception:
-            pass
-    default_test = [{"id": "exam_test_1", "name": "Mock Test 1", "exam_date": ""}]
-    with open(TESTS_INDEX_FILE, "w", encoding="utf-8") as f:
-        json.dump(default_test, f, indent=2, ensure_ascii=False)
-    os.makedirs(os.path.join(TESTS_ROOT, "exam_test_1"), exist_ok=True)
-    return default_test
+            continue
+    return key_map
 
+def build_printable_enrollment_html(heading: str, reg_no: str, row_dict: dict):
+    rows_html = ""
+    for k, v in row_dict.items():
+        rows_html += f"<tr><td style='font-weight:700;width:38%;padding:7px;border:1px solid #cbd5e1;'>{k}</td><td style='padding:7px;border:1px solid #cbd5e1;'>{v}</td></tr>"
+    return f"""
+    <div style="font-family:Arial,sans-serif;max-width:780px;margin:auto;padding:24px;border:2px solid #0f172a;background:#fff;color:#000;">
+      <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:16px;">
+        <h2 style="margin:0;font-size:18px;">{heading}</h2>
+        <p style="margin:4px 0 0 0;font-size:13px;">STUDENT ENROLLMENT & STUDY CIRCLE REGISTRATION FORM</p>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div><strong>Study Circle Reg. No:</strong> <span style="font-size:16px;font-weight:800;">{reg_no}</span></div>
+        <div style="width:110px;height:130px;border:1px dashed #334155;display:flex;align-items:center;justify-content:center;font-size:11px;color:#475569;">Passport Photo</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">{rows_html}</table>
+      <div style="display:flex;justify-content:space-between;margin-top:42px;font-size:13px;">
+        <div>___________________________<br>Candidate Signature</div>
+        <div>___________________________<br>Authorized Officer Signature</div>
+      </div>
+    </div>
+    """
 
-def load_history(history_file, test_id="", auto_restore=True):
-    if os.path.exists(history_file):
-        try:
-            data = json.load(open(history_file, "r", encoding="utf-8"))
-            if isinstance(data, list) and data:
-                return data
-        except Exception:
-            pass
-    if auto_restore and test_id:
-        return restore_history_from_gdrive(test_id, history_file)
-    return []
+def build_omr_sheet_html(title: str, total_q: int, options_count: int):
+    opts = ["A", "B", "C", "D", "E"][:options_count]
+    cols = 4 if total_q > 100 else 2
+    per_col = (total_q + cols - 1) // cols
+    col_htmls = []
+    for c in range(cols):
+        start_q = c * per_col + 1
+        end_q = min((c + 1) * per_col, total_q)
+        rows = ""
+        for q in range(start_q, end_q + 1):
+            bubbles = "".join(
+                f"<span style='display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border:1.4px solid #111;border-radius:50%;font-size:10px;margin:0 3px;'>{o}</span>"
+                for o in opts
+            )
+            rows += f"<div style='display:flex;align-items:center;margin-bottom:4px;font-size:11px;'><span style='width:28px;font-weight:700;'>{q:03d}</span>{bubbles}</div>"
+        col_htmls.append(f"<div style='flex:1;padding:0 6px;'>{rows}</div>")
+    return f"""
+    <html><body style="font-family:Arial,sans-serif;padding:18px;background:#fff;color:#000;">
+      <div style="border:2px solid #000;padding:14px;">
+        <h2 style="text-align:center;margin:0 0 6px 0;font-size:18px;">{title} — OMR ANSWER SHEET</h2>
+        <div style="display:flex;justify-content:space-between;border-bottom:1.5px solid #000;padding-bottom:8px;margin-bottom:12px;font-size:12px;">
+          <div><strong>Name:</strong> ___________________________</div>
+          <div><strong>Reg. No:</strong> ___________________</div>
+          <div><strong>Date:</strong> ____/____/2026</div>
+        </div>
+        <div style="display:flex;align-items:flex-start;">{''.join(col_htmls)}</div>
+      </div>
+    </body></html>
+    """
 
+# ---------------- HERO BANNER ----------------
+enroll_pill = "pill-on" if ENROLLMENT_WEBHOOK_URL else ""
+drive_pill = "pill-on" if (GDRIVE_WEBHOOK_URL and DRIVE_FOLDER_ID) else ""
+ai_pill = "pill-on" if GEMINI_API_KEY else ""
 
-# ==========================================================
-# Main UI Flow
-# ==========================================================
-inject_custom_ui_theme()
+st.markdown(f"""
+<div class="hero-box">
+  <div class="hero-title">AssessDesk</div>
+  <div class="hero-sub">Student Enrollment &amp; Printable Forms &bull; Custom OMR Generator &bull; Instant Evaluation &bull; WhatsApp Result Desk</div>
+  <div class="pill-row">
+    <span class="pill {enroll_pill}">📋 Enrollment Auto-Sync: {'ON' if ENROLLMENT_WEBHOOK_URL else 'Offline/CSV'}</span>
+    <span class="pill {drive_pill}">☁️ Drive Auto-Backup &amp; Restore: {'ON' if (GDRIVE_WEBHOOK_URL and DRIVE_FOLDER_ID) else 'OFF'}</span>
+    <span class="pill {ai_pill}">✨ AI Name Reader: {'Active' if GEMINI_API_KEY else 'OFF'}</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 
-enr_url, _ = get_enrollment_webhook_config()
-wh_url, wh_fid, _ = get_gdrive_webhook_config()
-render_hero_banner(bool(wh_url and wh_fid), bool(get_gemini_api_key()), bool(enr_url))
-
-HOME_TABS = ["enrollment", "test"]
-if "home_tab" not in st.session_state or st.session_state.home_tab not in HOME_TABS:
-    st.session_state.home_tab = "enrollment"
-
-picked_home = st.radio(
-    "Home Module",
-    options=HOME_TABS,
-    index=HOME_TABS.index(st.session_state.home_tab),
-    format_func=lambda k: "📝 Enrollment (Student Registration & Printable Forms)" if k == "enrollment" else "🧪 Test (AssessDesk OMR & Evaluation)",
+# ---------------- MODE SWITCHER ----------------
+mode = st.radio(
+    "Select Module",
+    ["📝 Enrollment (Student Registration & Printable Forms)", "🧪 Test (AssessDesk OMR & Evaluation)"],
     horizontal=True,
     label_visibility="collapsed",
-    key="home_tab_radio"
 )
-st.session_state.home_tab = picked_home
 
-if st.session_state.home_tab == "enrollment":
+# ==============================================================================
+# MODULE 1: ENROLLMENT
+# ==============================================================================
+if mode.startswith("📝"):
     with st.sidebar:
         st.header("Enrollment Settings")
-        reg_prefix = st.text_input("Registration Prefix", value="CBD2027", key="enr_prefix_inp")
-        reg_start_num = int(st.number_input("Start Number", min_value=1, max_value=999999, value=1, step=1, key="enr_start_inp"))
-        form_heading = st.text_input("Printable Form Heading", value="DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE", key="enr_heading_inp")
+        reg_prefix = st.text_input("Registration Prefix", value="CBD2027")
+        start_num = st.number_input("Start Number", min_value=1, value=1, step=1)
+        form_heading = st.text_input(
+            "Printable Form Heading",
+            value="DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, COIMBATORE",
+        )
         if st.button("🔄 Sync Now from Google Form", type="primary", use_container_width=True):
-            ok_e, msg_e, recs_e = fetch_enrollment_from_webhook(reg_prefix=reg_prefix, start_num=reg_start_num)
-            if ok_e:
-                st.session_state.enrollment_records = recs_e
-                st.success(msg_e)
-                st.rerun()
-            else:
-                st.error(msg_e)
-        enr_csv_up = st.file_uploader("Upload Google Sheet CSV (Backup)", type=["csv"], key="enr_csv_up")
-        if enr_csv_up is not None:
-            df_e = pd.read_csv(enr_csv_up, dtype=str).fillna("")
-            norm_from_csv = normalize_enrollment_records(df_e.to_dict(orient="records"), reg_prefix=reg_prefix, start_num=reg_start_num)
-            st.session_state.enrollment_records = norm_from_csv
-            save_enrollment_cache(norm_from_csv)
-            st.success(f"{len(norm_from_csv)} பதிவுகள் ஏற்றப்பட்டன.")
+            with st.spinner("Google Form-லிருந்து Sync ஆகிறது..."):
+                df_sync, msg = fetch_enrollment_records()
+                if df_sync is not None:
+                    st.session_state.enrolled_df = df_sync
+                    st.success(msg)
+                else:
+                    st.error(msg)
 
-    if "enrollment_records" not in st.session_state or not st.session_state.enrollment_records:
-        recovered_enr, _ = auto_recover_enrollment_records(reg_prefix=reg_prefix, start_num=reg_start_num)
-        st.session_state.enrollment_records = recovered_enr
+        st.divider()
+        csv_file = st.file_uploader("Upload Google Sheet CSV (Backup)", type=["csv"])
+        if csv_file is not None:
+            st.session_state.enrolled_df = pd.read_csv(csv_file)
+            st.success(f"{len(st.session_state.enrolled_df)} பதிவுகள் CSV-லிருந்து ஏற்றப்பட்டன.")
 
-    enr_records = st.session_state.enrollment_records
-    next_cbd = f"{reg_prefix.upper()}{(len(enr_records) + reg_start_num):04d}"
-    render_kpi_grid([
-        {"label": "Total Enrolled Students", "value": str(len(enr_records)), "foot": "Auto-Synced from Google Form", "cls": ""},
-        {"label": "Next Study Circle Reg No", "value": next_cbd, "foot": f"Continuous Sequence ({reg_prefix}0001+)", "cls": "green"},
-        {"label": "Print Format", "value": "A4 Form", "foot": "Photo + Signature + 15 Fields", "cls": "purple"},
-    ])
+    df_enr = st.session_state.enrolled_df.copy()
+    total_students = len(df_enr)
+    next_reg = f"{reg_prefix}{int(start_num) + total_students:04d}"
 
-    if not enr_records:
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown(f"<div class='metric-card'><div class='metric-label'>TOTAL ENROLLED STUDENTS</div><div class='metric-val'>{total_students}</div><div class='metric-sub'>Auto-Synced from Google Form</div></div>", unsafe_allow_html=True)
+    with c2:
+        st.markdown(f"<div class='metric-card'><div class='metric-label'>NEXT STUDY CIRCLE REG NO</div><div class='metric-val'>{next_reg}</div><div class='metric-sub'>Continuous Sequence ({reg_prefix}{int(start_num):04d}+)</div></div>", unsafe_allow_html=True)
+    with c3:
+        st.markdown("<div class='metric-card'><div class='metric-label'>PRINT FORMAT</div><div class='metric-val'>A4 Form</div><div class='metric-sub'>Photo + Signature + All Fields</div></div>", unsafe_allow_html=True)
+
+    st.write("")
+    if total_students == 0:
         st.info("இடதுபுறத்தில் உள்ள **Sync Now from Google Form** பட்டனை அழுத்தவும் அல்லது CSV கோப்பை Upload செய்யவும்.")
     else:
-        st.dataframe(
-            pd.DataFrame([
-                {"Reg No": r["reg_no"], "Full Name": r["full_name"], "Mobile": r["mobile"], "Community": r["community"], "Medium": r["medium"]}
-                for r in enr_records
-            ]),
-            use_container_width=True
-        )
-        chosen_idx = st.selectbox(
-            "Printable Form-க்கு மாணவரைத் தேர்ந்தெடுக்கவும்",
-            options=list(range(len(enr_records))),
-            format_func=lambda i: f"{enr_records[i]['reg_no']} — {enr_records[i]['full_name'] or 'Unnamed'}"
-        )
-        html_out = render_printable_enrollment_html([enr_records[chosen_idx]], centre_heading=form_heading)
-        st.download_button("📥 Download Printable A4 Form (HTML)", html_out.encode("utf-8"), f"{enr_records[chosen_idx]['reg_no']}_form.html", "text/html", type="primary", use_container_width=True)
-        components.html(html_out, height=720, scrolling=True)
-else:
-    tests_list = load_tests_index()
-    active_test = tests_list[0]
-    test_dir = os.path.join(TESTS_ROOT, active_test["id"])
-    os.makedirs(test_dir, exist_ok=True)
-    history_file = os.path.join(test_dir, "history.json")
-    records = load_history(history_file, test_id=active_test["id"], auto_restore=True)
+        reg_list = [f"{reg_prefix}{int(start_num) + i:04d}" for i in range(total_students)]
+        df_enr.insert(0, "Study_Circle_Reg_No", reg_list)
+        st.dataframe(df_enr, use_container_width=True)
 
-    render_kpi_grid([
-        {"label": "Active Examination", "value": active_test["name"], "foot": "Test Module Ready", "cls": ""},
-        {"label": "Total Scanned Sheets", "value": str(len(records)), "foot": "Auto-Restored from Drive", "cls": "green"},
-    ])
-    st.info("Test Module தயார். Answer Key CSV மற்றும் OMR Scanner / Generator வசதிகள் இந்த டேபில் இயங்கும்.")
-    if records:
-        st.dataframe(pd.DataFrame(records), use_container_width=True)
+        st.subheader("🖨️ Printable A4 Enrollment Form")
+        sel_reg = st.selectbox("Select Student Reg No", reg_list)
+        row_data = df_enr[df_enr["Study_Circle_Reg_No"] == sel_reg].iloc[0].to_dict()
+        html_form = build_printable_enrollment_html(form_heading, sel_reg, row_data)
+        st.download_button(
+            "⬇️ Download Printable Form (HTML / Print to PDF)",
+            data=html_form.encode("utf-8"),
+            file_name=f"{sel_reg}_enrollment_form.html",
+            mime="text/html",
+        )
+        with st.expander("Preview Printable Form"):
+            st.components.v1.html(html_form, height=620, scrolling=True)
+
+# ==============================================================================
+# MODULE 2: TEST (OMR & EVALUATION)
+# ==============================================================================
+else:
+    with st.sidebar:
+        st.header("Test & OMR Settings")
+        active_test = st.selectbox(
+            "Select Active Test",
+            st.session_state.tests_list,
+            index=st.session_state.tests_list.index(st.session_state.active_test)
+            if st.session_state.active_test in st.session_state.tests_list else 0,
+        )
+        st.session_state.active_test = active_test
+
+        new_test = st.text_input("Create New Test Name", placeholder="e.g., TNPSC Group 4 Mock 2")
+        if st.button("➕ Add New Test", use_container_width=True) and new_test.strip():
+            nt = new_test.strip()
+            if nt not in st.session_state.tests_list:
+                st.session_state.tests_list.append(nt)
+            st.session_state.active_test = nt
+            st.rerun()
+
+        st.divider()
+        st.subheader("📄 Answer Key CSV")
+        ak_file = st.file_uploader("Upload Answer Key (CSV: QNo, Answer)", type=["csv"], key=f"ak_{active_test}")
+        if ak_file is not None:
+            parsed_key = parse_answer_key_csv(ak_file)
+            if parsed_key:
+                st.session_state.answer_keys[active_test] = parsed_key
+                st.success(f"{len(parsed_key)} வினாக்களுக்கான Answer Key ஏற்றப்பட்டது.")
+            else:
+                st.error("CSV-ல் QNo மற்றும் Answer நெடுவரிசைகள் சரியாக இல்லை.")
+
+        marks_per_q = st.number_input("Marks per Correct Answer", min_value=0.25, value=1.5, step=0.25)
+        neg_marks = st.number_input("Negative Marks per Wrong", min_value=0.0, value=0.0, step=0.25)
+
+        st.divider()
+        st.subheader("☁️ Google Drive Backup")
+        if st.button("⬆️ Sync Now to Google Drive", type="primary", use_container_width=True):
+            ok, msg = sync_test_to_gdrive(active_test)
+            st.success(msg) if ok else st.error(msg)
+        if st.button("⬇️ Restore from Google Drive", use_container_width=True):
+            ok, msg = restore_test_from_gdrive(active_test)
+            st.success(msg) if ok else st.error(msg)
+
+    # Auto-restore once per test if Drive is configured
+    if active_test not in st.session_state.restored_tests and GDRIVE_WEBHOOK_URL and DRIVE_FOLDER_ID:
+        restore_test_from_gdrive(active_test)
+        st.session_state.restored_tests.add(active_test)
+
+    current_key = st.session_state.answer_keys.get(active_test, {})
+    current_history = st.session_state.scan_history.get(active_test, [])
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown(f"<div class='metric-card'><div class='metric-label'>ACTIVE EXAMINATION</div><div class='metric-val'>{active_test}</div><div class='metric-sub'>Test Module Ready</div></div>", unsafe_allow_html=True)
+    with c2:
+        st.markdown(f"<div class='metric-card'><div class='metric-label'>TOTAL SCANNED SHEETS</div><div class='metric-val'>{len(current_history)}</div><div class='metric-sub'>Auto-Restored from Drive</div></div>", unsafe_allow_html=True)
+    with c3:
+        st.markdown(f"<div class='metric-card'><div class='metric-label'>ANSWER KEY QUESTIONS</div><div class='metric-val'>{len(current_key)}</div><div class='metric-sub'>Upload CSV in Left Sidebar</div></div>", unsafe_allow_html=True)
+
+    st.write("")
+    t1, t2, t3 = st.tabs(["📷 OMR Scanner & Evaluation", "📊 Saved Scans & Results", "🖨️ OMR Sheet Generator"])
+
+    # --- SUB-TAB 1: OMR SCANNER ---
+    with t1:
+        omr_img_file = st.file_uploader("Upload OMR Sheet Image (JPG / PNG)", type=["jpg", "jpeg", "png"])
+        col_l, col_r = st.columns([1, 1])
+        ai_name, ai_reg = "", ""
+        if omr_img_file is not None:
+            pil_img = Image.open(omr_img_file)
+            with col_l:
+                st.image(pil_img, caption="Uploaded OMR Sheet", use_container_width=True)
+            if GEMINI_API_KEY and st.button("✨ Auto-Read Name & Reg No (AI)"):
+                with st.spinner("AI படித்துக் கொண்டிருக்கிறது..."):
+                    ai_name, ai_reg = ai_read_student_info(pil_img)
+
+        with col_r:
+            st.subheader("Student & Evaluation Details")
+            s_reg = st.text_input("Register Number", value=ai_reg, placeholder="e.g., CBD20270001")
+            s_name = st.text_input("Student Name", value=ai_name, placeholder="Candidate Name")
+            s_phone = st.text_input("WhatsApp Mobile (10 digits)", placeholder="9876543210")
+
+            total_q_eval = len(current_key) if current_key else 200
+            st.caption(f"Total Questions: {total_q_eval} | Marks/Q: {marks_per_q} | Negative: {neg_marks}")
+
+            correct_cnt = st.number_input("Correct Answers", min_value=0, max_value=total_q_eval, value=0)
+            wrong_cnt = st.number_input("Wrong Answers", min_value=0, max_value=total_q_eval, value=0)
+            unanswered_cnt = max(0, total_q_eval - int(correct_cnt) - int(wrong_cnt))
+            total_score = round((correct_cnt * marks_per_q) - (wrong_cnt * neg_marks), 2)
+
+            st.metric("Calculated Score", f"{total_score} / {round(total_q_eval * marks_per_q, 2)}")
+
+            if st.button("💾 Save Result & Auto-Backup to Drive", type="primary", use_container_width=True):
+                if not s_reg.strip() or not s_name.strip():
+                    st.warning("Register Number மற்றும் Student Name அவசியம்.")
+                else:
+                    rec = {
+                        "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        "Reg_No": s_reg.strip(),
+                        "Name": s_name.strip(),
+                        "Phone": s_phone.strip(),
+                        "Correct": int(correct_cnt),
+                        "Wrong": int(wrong_cnt),
+                        "Unanswered": int(unanswered_cnt),
+                        "Score": total_score,
+                        "Max_Marks": round(total_q_eval * marks_per_q, 2),
+                    }
+                    st.session_state.scan_history.setdefault(active_test, []).append(rec)
+                    ok, msg = sync_test_to_gdrive(active_test)
+                    st.success(f"பதிவு சேமிக்கப்பட்டது! ({msg})" if ok else f"உள்ளூரில் சேமிக்கப்பட்டது. ({msg})")
+                    st.rerun()
+
+    # --- SUB-TAB 2: SAVED SCANS ---
+    with t2:
+        if not current_history:
+            st.info("இந்தத் தேர்விற்கு இன்னும் OMR பதிவுகள் எதுவும் இல்லை.")
+        else:
+            res_df = pd.DataFrame(current_history)
+            st.dataframe(res_df, use_container_width=True)
+
+            csv_bytes = res_df.to_csv(index=False).encode("utf-8")
+            st.download_button(
+                "⬇️ Download Results (CSV)",
+                data=csv_bytes,
+                file_name=f"{safe_test_id(active_test)}_results.csv",
+                mime="text/csv",
+            )
+
+            st.subheader("📲 WhatsApp Instant Result Share")
+            sel_idx = st.selectbox(
+                "Select Candidate",
+                range(len(current_history)),
+                format_func=lambda i: f"{current_history[i]['Reg_No']} - {current_history[i]['Name']} (Score: {current_history[i]['Score']})",
+            )
+            r_item = current_history[sel_idx]
+            wa_msg = (
+                f"AssessDesk Result - {active_test}\n"
+                f"Reg No: {r_item['Reg_No']}\n"
+                f"Name: {r_item['Name']}\n"
+                f"Correct: {r_item['Correct']} | Wrong: {r_item['Wrong']}\n"
+                f"Total Score: {r_item['Score']} / {r_item['Max_Marks']}"
+            )
+            phone_clean = "".join(ch for ch in str(r_item.get("Phone", "")) if ch.isdigit())
+            wa_prefix = f"91{phone_clean}" if len(phone_clean) == 10 else phone_clean
+            wa_url = f"https://wa.me/{wa_prefix}?text={urllib.parse.quote(wa_msg)}"
+            st.link_button("📲 Send Result via WhatsApp", wa_url)
+
+    # --- SUB-TAB 3: OMR GENERATOR ---
+    with t3:
+        st.subheader("🖨️ Custom OMR Answer Sheet Generator")
+        g_title = st.text_input("OMR Header Title", value=f"{active_test} - TNPSC Model Exam")
+        g_q = st.selectbox("Total Questions", [50, 100, 150, 200, 250], index=3)
+        g_opt = st.radio("Options per Question", [4, 5], index=1, horizontal=True)
+        omr_html = build_omr_sheet_html(g_title, g_q, g_opt)
+        st.download_button(
+            "⬇️ Download Printable OMR Sheet (HTML / Print as PDF)",
+            data=omr_html.encode("utf-8"),
+            file_name=f"{safe_test_id(active_test)}_OMR_{g_q}Q.html",
+            mime="text/html",
+            type="primary",
+        )
+        with st.expander("Preview OMR Sheet"):
+            st.components.v1.html(omr_html, height=600, scrolling=True)
+
