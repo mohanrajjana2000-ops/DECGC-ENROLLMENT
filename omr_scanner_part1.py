@@ -17,10 +17,10 @@ except ImportError:
         fitz = None
 
 st.set_page_config(
-    page_title="DECGC StudyDesk — Enrollment & TNPSC Barcode OMR Suite",
+    page_title="StudyDesk",
     page_icon="📘",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 GLOBAL_LAYOUT_FILE = "omr_part1_layout.json"
@@ -29,7 +29,7 @@ os.makedirs(TESTS_ROOT, exist_ok=True)
 TESTS_INDEX_FILE = os.path.join(TESTS_ROOT, "tests_index.json")
 
 # ==========================================================
-# Theme 4: Sunset Violet & Coral (Vibrant, Youthful & Modern)
+# Clean StudyDesk Theme (Sunset Violet & Coral — No Sidebar)
 # ==========================================================
 st.markdown("""
 <style>
@@ -41,77 +41,54 @@ html, body, [class*="css"] {
 .stApp {
     background: linear-gradient(180deg, #fdf4ff 0%, #faf5ff 45%, #f8fafc 100%);
 }
-section[data-testid="stSidebar"] {
-    background-color: #ffffff !important;
-    border-right: 1px solid #f3e8ff !important;
-}
-section[data-testid="stSidebar"] h1,
-section[data-testid="stSidebar"] h2,
-section[data-testid="stSidebar"] h3,
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] p {
-    color: #1e1b4b !important;
-}
-section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
-    background: #fdf4ff !important;
-    border: 1.5px dashed #d946ef !important;
-    border-radius: 12px !important;
+/* Hide Left Sidebar Completely */
+section[data-testid="stSidebar"],
+[data-testid="collapsedControl"],
+button[kind="header"] {
+    display: none !important;
 }
 
-/* Sunset Violet & Coral Hero Banner */
-.ad-hero {
+/* Minimal Top Title Banner (Just StudyDesk) */
+.sd-top-hero {
     background: linear-gradient(125deg, #3b0764 0%, #7e22ce 52%, #db2777 100%);
-    padding: 22px 26px;
-    border-radius: 18px;
-    color: #ffffff;
-    margin-bottom: 16px;
-    box-shadow: 0 14px 34px rgba(126, 34, 206, 0.22);
+    padding: 28px 24px;
+    border-radius: 20px;
+    text-align: center;
+    margin-bottom: 28px;
+    box-shadow: 0 14px 34px rgba(126, 34, 206, 0.20);
 }
-.ad-badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.1px;
-    text-transform: uppercase;
-    color: #fbcfe8;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(251, 207, 232, 0.35);
-    padding: 3px 10px;
-    border-radius: 999px;
-    margin-bottom: 8px;
-}
-.ad-title {
-    font-size: 30px;
+.sd-top-title {
+    font-size: 38px;
     font-weight: 800;
     margin: 0;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.5px;
     color: #ffffff;
-}
-.ad-sub {
-    font-size: 13.5px;
-    color: #f5d0fe;
-    margin: 5px 0 14px 0;
-}
-.ad-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-.ad-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    color: #ffffff;
-}
-.ad-pill-on {
-    background: rgba(16, 185, 129, 0.24);
-    border-color: rgba(110, 231, 183, 0.60);
-    color: #d1fae5;
 }
 
-/* Crisp White KPI Cards with Sparkline */
+/* Big Rectangular Module Boxes on Home Page */
+.home-btn-wrap .stButton > button {
+    height: 155px !important;
+    border-radius: 20px !important;
+    background: #ffffff !important;
+    border: 2px solid #f3e8ff !important;
+    box-shadow: 0 10px 28px rgba(126, 34, 206, 0.08) !important;
+    color: #3b0764 !important;
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    transition: all 0.2s ease !important;
+}
+.home-btn-wrap .stButton > button:hover {
+    transform: translateY(-4px) !important;
+    border-color: #db2777 !important;
+    background: linear-gradient(135deg, #7e22ce 0%, #db2777 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 16px 34px rgba(219, 39, 119, 0.24) !important;
+}
+.home-btn-wrap .stButton > button:hover p {
+    color: #ffffff !important;
+}
+
+/* Crisp White KPI Cards */
 .ad-card {
     background: #ffffff;
     border: 1px solid #f3e8ff;
@@ -154,7 +131,7 @@ div[role="radiogroup"] label:has(input:checked) p {
     color: #ffffff !important;
 }
 
-/* Gradient Primary Buttons, Metrics & Tabs */
+/* Primary Buttons, Metrics & Tabs */
 .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
     background: linear-gradient(135deg, #7e22ce 0%, #db2777 100%) !important;
     border: none !important;
@@ -162,9 +139,6 @@ div[role="radiogroup"] label:has(input:checked) p {
     font-weight: 700 !important;
     color: #ffffff !important;
     box-shadow: 0 5px 14px rgba(219, 39, 119, 0.25) !important;
-}
-.stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover {
-    opacity: 0.94 !important;
 }
 .stButton > button, .stDownloadButton > button {
     border-radius: 10px !important;
@@ -467,7 +441,7 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
         if photo_src else
         '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:#475569;font-weight:700;">PHOTO</div>'
     )
-    qr_payload = quote(f"DECGC|{reg_no}|{name}|{mobile}|{course}")
+    qr_payload = quote(f"STUDYDESK|{reg_no}|{name}|{mobile}|{course}")
     qr_url = f"https://api.qrserver.com/v1/create-qr-code/?size=120x120&margin=4&data={qr_payload}"
 
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
@@ -1208,7 +1182,7 @@ except ImportError:
     print("முதலில் 'python -m pip install pyautogui pyperclip' Run செய்யவும்.")
     raise SystemExit(1)
 CANDIDATES = {json.dumps(payload_list, ensure_ascii=False, indent=2)}
-WAIT_LOAD_SEC, GAP_SEC = 12, 2
+WAIT_LOAD_SEC, GAP_SEC = 15, 2
 pyautogui.FAILSAFE = True
 sw, sh = pyautogui.size()
 print("5 வினாடிகளில் தொடங்கும்... Chrome-ல் திறந்திருக்கும் ஒரே WhatsApp Web Tab-ஐ திரையில் காட்டவும்.")
@@ -1220,12 +1194,14 @@ for idx, item in enumerate(CANDIDATES, 1):
     print(f"[{{idx}}/{{len(CANDIDATES)}}] அனுப்பப்படுகிறது: {{item['name']}} ({{item['phone']}})")
     pyperclip.copy(url)
     pyautogui.hotkey("ctrl", "l")
-    time.sleep(0.25)
+    time.sleep(0.3)
     pyautogui.hotkey("ctrl", "v")
-    time.sleep(0.25)
+    time.sleep(0.3)
     pyautogui.press("enter")
     time.sleep(WAIT_LOAD_SEC)
-    pyautogui.click(int(sw * 0.965), int(sh * 0.905))
+    pyautogui.click(int(sw * 0.55), int(sh * 0.91))
+    time.sleep(0.5)
+    pyautogui.press("enter")
     time.sleep(GAP_SEC)
 print("முடிந்தது!")
 '''
@@ -1431,59 +1407,81 @@ def format_duplicate_alert_text(dup_info, new_marks):
 SPARKLINE_SVG = '<svg width="88" height="36" viewBox="0 0 88 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 30 L18 22 L34 25 L52 12 L68 16 L86 4" stroke="#9333ea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 30 L18 22 L34 25 L52 12 L68 16 L86 4 L86 35 L2 35 Z" fill="url(#g)" opacity="0.22"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#db2777"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs></svg>'
 
 # ==========================================================
-# Hero Banner & Top-Level Module Switcher
+# Top Header (ONLY "StudyDesk") + Page Router
 # ==========================================================
 _enr_url, _ = get_enrollment_webhook_config()
 _gd_url, _gd_fid, _ = get_gdrive_webhook_config()
-_gem_key = get_gemini_api_key()
 
-st.markdown(f"""<div class="ad-hero">
-<div class="ad-badge">DECGC Coimbatore &bull; Smart Assessment Suite</div>
-<div class="ad-title">DECGC StudyDesk</div>
-<div class="ad-sub">Student Enrollment &amp; QR ID Cards &bull; Printable A4 Forms &bull; Custom Barcode OMR Generator &bull; Instant Evaluation &bull; WhatsApp Desk</div>
-<div class="ad-pills">
-<span class="ad-pill {'ad-pill-on' if _enr_url else ''}">📋 Enrollment Sync: {'LIVE' if _enr_url else 'CSV Mode'}</span>
-<span class="ad-pill {'ad-pill-on' if (_gd_url and _gd_fid) else ''}">☁️ Drive Backup: {'CONNECTED' if (_gd_url and _gd_fid) else 'OFF'}</span>
-<span class="ad-pill {'ad-pill-on' if _gem_key else ''}">✨ AI Name Reader: {'ACTIVE' if _gem_key else 'OFF'}</span>
-</div></div>""", unsafe_allow_html=True)
+st.markdown('<div class="sd-top-hero"><div class="sd-top-title">StudyDesk</div></div>', unsafe_allow_html=True)
 
-if "app_module_mode" not in st.session_state:
-    st.session_state.app_module_mode = "enrollment"
-
-app_mode = st.radio(
-    "DECGC StudyDesk Module",
-    options=["enrollment", "test"],
-    index=0 if st.session_state.app_module_mode == "enrollment" else 1,
-    format_func=lambda m: "📝 Enrollment" if m == "enrollment" else "🧪 Test (OMR Evaluation)",
-    horizontal=True,
-    label_visibility="collapsed",
-    key="assessdesk_top_mode_radio"
-)
-st.session_state.app_module_mode = app_mode
+if "app_page" not in st.session_state:
+    st.session_state.app_page = "home"
 
 # ==========================================================
-# MODULE A: ENROLLMENT (Theme 4 Pattern)
+# HOME PAGE: ONLY TWO RECTANGULAR BOXES (Enrollment & Test)
 # ==========================================================
-if app_mode == "enrollment":
+if st.session_state.app_page == "home":
+    st.markdown('<div class="home-btn-wrap">', unsafe_allow_html=True)
+    _, col_enr, col_test, _ = st.columns([0.6, 2.0, 2.0, 0.6], gap="large")
+    with col_enr:
+        if st.button("📝 Enrollment", use_container_width=True, key="home_btn_enrollment"):
+            st.session_state.app_page = "enrollment"
+            st.rerun()
+    with col_test:
+        if st.button("🧪 Test", use_container_width=True, key="home_btn_test"):
+            st.session_state.app_page = "test"
+            st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
+
+# ==========================================================
+# MODULE A: ENROLLMENT (All Settings & Features Inside)
+# ==========================================================
+elif st.session_state.app_page == "enrollment":
+    nav_l, nav_r = st.columns([1.2, 4.8])
+    if nav_l.button("⬅️ Back to Home", key="enr_back_home", use_container_width=True):
+        st.session_state.app_page = "home"
+        st.rerun()
+    nav_r.markdown("<h3 style='margin:4px 0 0 0;color:#3b0764;'>📝 Enrollment</h3>", unsafe_allow_html=True)
+
     st.session_state.setdefault("enrolled_df", pd.DataFrame())
-    with st.sidebar:
-        st.header("📋 Enrollment")
-        reg_prefix = st.text_input("Registration Prefix", value="CBD2027", key="enr_reg_prefix")
-        start_num = st.number_input("Start Number", min_value=1, value=1, step=1, key="enr_start_num")
-        form_heading = st.text_input("Printable Form Heading", value="DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, COIMBATORE", key="enr_form_heading")
-        if st.button("🔄 Sync Now from Google Form", type="primary", use_container_width=True):
-            with st.spinner("Google Form-லிருந்து மாணவர் விவரங்கள் Sync ஆகின்றன..."):
-                df_sync, sync_msg = fetch_enrollment_records_from_webhook()
-                if df_sync is not None:
-                    st.session_state.enrolled_df = df_sync
-                    st.success(sync_msg)
-                else:
-                    st.error(sync_msg)
-        st.divider()
-        enr_csv = st.file_uploader("Upload Google Sheet CSV (Backup)", type=["csv"], key="enr_csv_uploader")
-        if enr_csv is not None:
-            st.session_state.enrolled_df = pd.read_csv(enr_csv, dtype=str).fillna("")
-            st.success(f"{len(st.session_state.enrolled_df)} பதிவுகள் CSV-லிருந்து ஏற்றப்பட்டன.")
+    st.session_state.setdefault("enr_reg_prefix", "CBD2027")
+    st.session_state.setdefault("enr_start_num", 1)
+    st.session_state.setdefault("enr_form_heading", "DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, COIMBATORE")
+
+    # Auto-Sync on wake-up
+    if _enr_url and st.session_state.enrolled_df.empty and not st.session_state.get("enr_auto_synced"):
+        with st.spinner("Google Form-லிருந்து மாணவர் விவரங்கள் Auto-Sync ஆகின்றன..."):
+            df_auto, auto_msg = fetch_enrollment_records_from_webhook()
+            if df_auto is not None:
+                st.session_state.enrolled_df = df_auto
+                st.toast(f"📋 {auto_msg}")
+        st.session_state["enr_auto_synced"] = True
+
+    with st.expander("⚙️ Enrollment Settings, Google Form Sync & CSV Upload", expanded=st.session_state.enrolled_df.empty):
+        sc1, sc2, sc3 = st.columns([1.2, 0.8, 2.4])
+        reg_prefix = sc1.text_input("Registration Prefix", key="enr_reg_prefix")
+        start_num = sc2.number_input("Start Number", min_value=1, step=1, key="enr_start_num")
+        form_heading = sc3.text_input("Printable Form Heading", key="enr_form_heading")
+
+        ac1, ac2 = st.columns([1.5, 2.5])
+        with ac1:
+            if st.button("🔄 Sync Now from Google Form", type="primary", use_container_width=True):
+                with st.spinner("Google Form-லிருந்து மாணவர் விவரங்கள் Sync ஆகின்றன..."):
+                    df_sync, sync_msg = fetch_enrollment_records_from_webhook()
+                    if df_sync is not None:
+                        st.session_state.enrolled_df = df_sync
+                        st.success(sync_msg)
+                    else:
+                        st.error(sync_msg)
+        with ac2:
+            enr_csv = st.file_uploader("Upload Google Sheet CSV (Backup)", type=["csv"], key="enr_csv_uploader", label_visibility="collapsed")
+            if enr_csv is not None:
+                st.session_state.enrolled_df = pd.read_csv(enr_csv, dtype=str).fillna("")
+                st.success(f"{len(st.session_state.enrolled_df)} பதிவுகள் CSV-லிருந்து ஏற்றப்பட்டன.")
+
+    reg_prefix = st.session_state.enr_reg_prefix
+    start_num = st.session_state.enr_start_num
+    form_heading = st.session_state.enr_form_heading
 
     df_enr = st.session_state.enrolled_df.copy()
     total_enrolled = len(df_enr)
@@ -1491,7 +1489,7 @@ if app_mode == "enrollment":
     if total_enrolled == 0:
         st.markdown(f"<div class='ad-card'><div><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>0</div><div class='ad-card-sub'>Auto-Synced from Google Form</div></div>{SPARKLINE_SVG}</div>", unsafe_allow_html=True)
         st.write("")
-        st.info("இடதுபுறத்தில் உள்ள **Sync Now from Google Form** பட்டனை அழுத்தவும் அல்லது CSV கோப்பை Upload செய்யவும்.")
+        st.info("மேலே உள்ள **Sync Now from Google Form** பட்டனை அழுத்தவும் அல்லது CSV கோப்பை Upload செய்யவும்.")
     else:
         if "Study_Circle_Reg_No" not in df_enr.columns:
             df_enr.insert(0, "Study_Circle_Reg_No", [f"{reg_prefix}{int(start_num) + i:04d}" for i in range(total_enrolled)])
@@ -1559,9 +1557,15 @@ if app_mode == "enrollment":
                 st.download_button("📥 Download Batch QR ID Cards (HTML)", batch_html.encode("utf-8"), "batch_qr_id_cards.html", "text/html", type="primary")
 
 # ==========================================================
-# MODULE B: FULL TNPSC BARCODE OMR SUITE
+# MODULE B: TEST / OMR EVALUATION (All Settings Inside)
 # ==========================================================
-else:
+elif st.session_state.app_page == "test":
+    nav_l, nav_r = st.columns([1.2, 4.8])
+    if nav_l.button("⬅️ Back to Home", key="test_back_home", use_container_width=True):
+        st.session_state.app_page = "home"
+        st.rerun()
+    nav_r.markdown("<h3 style='margin:4px 0 0 0;color:#3b0764;'>🧪 Test (OMR Evaluation)</h3>", unsafe_allow_html=True)
+
     tests_list = load_tests_index()
     test_ids = [t["id"] for t in tests_list]
     id_to_name = {t["id"]: t["name"] for t in tests_list}
@@ -1571,98 +1575,108 @@ else:
     if "test_selector" not in st.session_state or st.session_state.test_selector not in test_ids:
         st.session_state.test_selector = test_ids[0]
 
-    with st.sidebar:
-        st.header("1. Test Manager")
-        active_test_id = st.selectbox("Active Test தேர்ந்தெடுக்கவும்", options=test_ids, format_func=lambda tid: f"{id_to_name[tid]} ({id_to_date[tid]})" if id_to_date[tid] else id_to_name[tid], key="test_selector")
-        active_test_name, active_test_date = id_to_name[active_test_id], id_to_date[active_test_id]
-        wh_url, wh_fid, wh_err = get_gdrive_webhook_config()
-        if wh_url and wh_fid:
-            st.success("☁️ Google Drive Auto-Backup: **Connected**")
-        else:
-            st.caption(f"☁️ Google Drive Auto-Backup: Not Configured ({wh_err})")
-        if get_gemini_api_key():
-            st.caption("✍️ AI Handwriting Name Reader: **Active**")
-        else:
-            st.caption("✍️ AI Handwriting Name Reader: Add GEMINI_API_KEY in Secrets")
+    wh_url, wh_fid, wh_err = get_gdrive_webhook_config()
 
-        with st.expander("➕ புதிய Test உருவாக்க / தேதி மாற்ற"):
-            new_t_name = st.text_input("புதிய Test பெயர்", placeholder="எ.கா: Mock Test 1")
-            new_t_date = st.date_input("Date of Examination", value=datetime.now().date(), format="DD/MM/YYYY", key="new_test_exam_date_input")
-            if st.button("Create New Test", type="primary", use_container_width=True):
-                if new_t_name.strip():
-                    st.session_state.pending_test_id = create_new_test(new_t_name, exam_date=new_t_date.strftime("%d-%m-%Y"))
+    # Inside-module Test Selector & Settings Expander (No Sidebar)
+    active_test_id = st.selectbox(
+        "Active Test தேர்ந்தெடுக்கவும்",
+        options=test_ids,
+        format_func=lambda tid: f"{id_to_name[tid]} ({id_to_date[tid]})" if id_to_date[tid] else id_to_name[tid],
+        key="test_selector"
+    )
+    active_test_name, active_test_date = id_to_name[active_test_id], id_to_date[active_test_id]
+    TEST_DIR, HISTORY_FILE, SAVED_KEY_FILE, SAVED_CAND_CSV, TEST_LAYOUT_FILE = get_test_paths(active_test_id)
+
+    # Auto-Restore from Google Drive on wake-up
+    auto_restored_key = f"auto_restored_{active_test_id}"
+    if wh_url and wh_fid and not st.session_state.get(auto_restored_key):
+        if not load_history(HISTORY_FILE):
+            with st.spinner("Google Drive-லிருந்து பழைய OMR பதிவுகள் Auto-Restore ஆகின்றன..."):
+                ok_ar, msg_ar = restore_test_from_gdrive(active_test_id, HISTORY_FILE)
+                if ok_ar:
+                    st.toast(f"☁️ {msg_ar}")
+        st.session_state[auto_restored_key] = True
+
+    ACTIVE_LAYOUT = get_active_layout(TEST_DIR)
+    MAX_LAYOUT_Q = int(ACTIVE_LAYOUT.get("total_questions", len(ACTIVE_LAYOUT.get("questions", {})) or 200))
+
+    answer_key, key_hash = None, "nokey"
+    if os.path.exists(SAVED_KEY_FILE):
+        try:
+            with open(SAVED_KEY_FILE, "rb") as kf:
+                key_hash = hashlib.md5(kf.read()).hexdigest()[:8]
+            df_key = pd.read_csv(SAVED_KEY_FILE)
+            df_key.columns = [c.strip().lower() for c in df_key.columns]
+            answer_key = {int(row[df_key.columns[0]]): str(row[df_key.columns[1]]).strip().upper() for _, row in df_key.iterrows()}
+        except Exception:
+            answer_key = None
+
+    with st.expander("⚙️ Test Manager, Answer Key & Scanner Settings", expanded=(answer_key is None)):
+        set_t1, set_t2, set_t3 = st.tabs(["📋 Test Manager", "🔑 Answer Key & Candidates", "🎛️ Scanner & Drive"])
+        with set_t1:
+            tc_a, tc_b = st.columns(2)
+            with tc_a:
+                new_t_name = st.text_input("புதிய Test பெயர்", placeholder="எ.கா: Mock Test 1")
+                new_t_date = st.date_input("Date of Examination", value=datetime.now().date(), format="DD/MM/YYYY", key="new_test_exam_date_input")
+                if st.button("➕ Create New Test", type="primary", use_container_width=True):
+                    if new_t_name.strip():
+                        st.session_state.pending_test_id = create_new_test(new_t_name, exam_date=new_t_date.strftime("%d-%m-%Y"))
+                        st.rerun()
+                    else:
+                        st.warning("Test பெயரை டைப் செய்யவும்.")
+            with tc_b:
+                try:
+                    default_edit_dt = datetime.strptime(active_test_date, "%d-%m-%Y").date() if active_test_date else datetime.now().date()
+                except Exception:
+                    default_edit_dt = datetime.now().date()
+                edit_t_date = st.date_input("Update Exam Date", value=default_edit_dt, format="DD/MM/YYYY", key=f"edit_exam_date_{active_test_id}")
+                if st.button("📅 Update Exam Date", use_container_width=True, key=f"btn_upd_date_{active_test_id}"):
+                    update_test_exam_date(active_test_id, edit_t_date.strftime("%d-%m-%Y"))
+                    st.toast("தேர்வுத் தேதி புதுப்பிக்கப்பட்டது!")
                     st.rerun()
-                else:
-                    st.warning("Test பெயரை டைப் செய்யவும்.")
-            st.divider()
-            try:
-                default_edit_dt = datetime.strptime(active_test_date, "%d-%m-%Y").date() if active_test_date else datetime.now().date()
-            except Exception:
-                default_edit_dt = datetime.now().date()
-            edit_t_date = st.date_input("Exam Date", value=default_edit_dt, format="DD/MM/YYYY", key=f"edit_exam_date_{active_test_id}")
-            if st.button("Update Exam Date", use_container_width=True, key=f"btn_upd_date_{active_test_id}"):
-                update_test_exam_date(active_test_id, edit_t_date.strftime("%d-%m-%Y"))
-                st.toast("தேர்வுத் தேதி புதுப்பிக்கப்பட்டது!")
-                st.rerun()
-            if len(tests_list) > 1:
-                st.divider()
-                if st.button(f"Delete '{active_test_name}'", use_container_width=True):
-                    st.session_state.pending_test_id = delete_test(active_test_id)
+                if len(tests_list) > 1:
+                    if st.button(f"🗑️ Delete '{active_test_name}'", use_container_width=True):
+                        st.session_state.pending_test_id = delete_test(active_test_id)
+                        st.rerun()
+
+        with set_t2:
+            kc1, kc2 = st.columns(2)
+            with kc1:
+                uploaded_key = st.file_uploader(f"Upload CSV Key for '{active_test_name}'", type=["csv"], key=f"key_uploader_{active_test_id}")
+                if uploaded_key is not None:
+                    with open(SAVED_KEY_FILE, "wb") as kf:
+                        kf.write(uploaded_key.getvalue())
+                    st.success(f"'{active_test_name}' Answer Key சேமிக்கப்பட்டது!")
                     st.rerun()
-
-        st.divider()
-        st.header(f"2. Answer Key ({active_test_name})")
-        TEST_DIR, HISTORY_FILE, SAVED_KEY_FILE, SAVED_CAND_CSV, TEST_LAYOUT_FILE = get_test_paths(active_test_id)
-        ACTIVE_LAYOUT = get_active_layout(TEST_DIR)
-        MAX_LAYOUT_Q = int(ACTIVE_LAYOUT.get("total_questions", len(ACTIVE_LAYOUT.get("questions", {})) or 200))
-
-        uploaded_key = st.file_uploader(f"Upload CSV Key for '{active_test_name}'", type=["csv"], key=f"key_uploader_{active_test_id}")
-        if uploaded_key is not None:
-            with open(SAVED_KEY_FILE, "wb") as kf:
-                kf.write(uploaded_key.getvalue())
-            st.success(f"'{active_test_name}' Answer Key சேமிக்கப்பட்டது!")
-
-        answer_key, key_hash = None, "nokey"
-        if os.path.exists(SAVED_KEY_FILE):
-            try:
-                with open(SAVED_KEY_FILE, "rb") as kf:
-                    key_hash = hashlib.md5(kf.read()).hexdigest()[:8]
-                df_key = pd.read_csv(SAVED_KEY_FILE)
-                df_key.columns = [c.strip().lower() for c in df_key.columns]
-                answer_key = {int(row[df_key.columns[0]]): str(row[df_key.columns[1]]).strip().upper() for _, row in df_key.iterrows()}
-                st.info(f"Active Key: {len(answer_key)} கேள்விகள் தயார்")
-            except Exception:
-                st.error("Answer Key கோப்பைப் படிக்க முடியவில்லை.")
-        else:
-            st.warning(f"'{active_test_name}'-க்கு Answer Key Upload செய்யவில்லை.")
-
-        with st.expander("📋 Candidates CSV (Optional Update)"):
-            uploaded_cands = st.file_uploader("Google Form Candidates CSV", type=["csv"], key=f"cand_uploader_{active_test_id}")
-            if uploaded_cands is not None:
-                with open(SAVED_CAND_CSV, "wb") as cf:
-                    cf.write(uploaded_cands.getvalue())
-                st.success("Candidates பட்டியல் புதுப்பிக்கப்பட்டது!")
-        candidates_lookup = build_candidates_lookup(ACTIVE_LAYOUT, SAVED_CAND_CSV)
-
-        st.divider()
-        st.header("3. Scanner Settings")
-        default_q_count = min(MAX_LAYOUT_Q, max(answer_key.keys())) if answer_key else MAX_LAYOUT_Q
-        eval_q_count = int(st.number_input(f"Questions to Evaluate (Sheet Max: {MAX_LAYOUT_Q})", min_value=1, max_value=MAX_LAYOUT_Q, value=int(default_q_count), step=1, key=f"eval_q_{active_test_id}_{MAX_LAYOUT_Q}_{key_hash}"))
-        mode_choice = st.radio("OMR Print Mode", ["Color Print (Pink/Magenta OMR)", "Black & White / Photocopy"])
-        print_mode = "color" if "Color" in mode_choice else "bw"
-        marks_per_q = st.number_input("Marks per Question", min_value=0.5, max_value=5.0, value=1.5, step=0.5)
-        sensitivity = st.slider("Shading Sensitivity", 0.25, 0.75, 0.45, 0.05)
-
-        if wh_url and wh_fid:
-            st.divider()
-            if st.button("⬇️ Restore Scans from Google Drive", use_container_width=True):
-                with st.spinner("Google Drive-லிருந்து Restore ஆகிறது..."):
-                    ok_r, msg_r = restore_test_from_gdrive(active_test_id, HISTORY_FILE)
-                if ok_r:
-                    st.success(msg_r); st.rerun()
+                if answer_key:
+                    st.info(f"Active Key: {len(answer_key)} கேள்விகள் தயார்")
                 else:
-                    st.warning(msg_r)
+                    st.warning(f"'{active_test_name}'-க்கு Answer Key Upload செய்யவில்லை.")
+            with kc2:
+                uploaded_cands = st.file_uploader("Google Form Candidates CSV (Optional)", type=["csv"], key=f"cand_uploader_{active_test_id}")
+                if uploaded_cands is not None:
+                    with open(SAVED_CAND_CSV, "wb") as cf:
+                        cf.write(uploaded_cands.getvalue())
+                    st.success("Candidates பட்டியல் புதுப்பிக்கப்பட்டது!")
 
+        with set_t3:
+            sc_1, sc_2, sc_3 = st.columns(3)
+            default_q_count = min(MAX_LAYOUT_Q, max(answer_key.keys())) if answer_key else MAX_LAYOUT_Q
+            eval_q_count = int(sc_1.number_input(f"Questions (Max: {MAX_LAYOUT_Q})", min_value=1, max_value=MAX_LAYOUT_Q, value=int(default_q_count), step=1, key=f"eval_q_{active_test_id}_{MAX_LAYOUT_Q}_{key_hash}"))
+            marks_per_q = sc_2.number_input("Marks per Question", min_value=0.5, max_value=5.0, value=1.5, step=0.5, key=f"mpq_{active_test_id}")
+            sensitivity = sc_3.slider("Shading Sensitivity", 0.25, 0.75, 0.45, 0.05, key=f"sens_{active_test_id}")
+            mode_choice = st.radio("OMR Print Mode", ["Color Print (Pink/Magenta OMR)", "Black & White / Photocopy"], horizontal=True, key=f"pmode_{active_test_id}")
+            print_mode = "color" if "Color" in mode_choice else "bw"
+            if wh_url and wh_fid:
+                if st.button("⬇️ Restore Scans from Google Drive", use_container_width=True):
+                    with st.spinner("Google Drive-லிருந்து Restore ஆகிறது..."):
+                        ok_r, msg_r = restore_test_from_gdrive(active_test_id, HISTORY_FILE)
+                    if ok_r:
+                        st.success(msg_r); st.rerun()
+                    else:
+                        st.warning(msg_r)
+
+    candidates_lookup = build_candidates_lookup(ACTIVE_LAYOUT, SAVED_CAND_CSV)
     settings_sig = f"{active_test_id}_{key_hash}_{MAX_LAYOUT_Q}_{eval_q_count}_{print_mode}_{sensitivity}_{marks_per_q}"
     saved_records = load_history(HISTORY_FILE)
     pending_count = sum(1 for r in saved_records if not r.get("Candidate Name", "").strip())
@@ -1837,7 +1851,7 @@ else:
         return False
 
     if active_nav == "hd_cam":
-        if not answer_key: st.warning(f"இடதுபுற Menu (>>) திறந்து '{active_test_name}'-க்கான Answer Key CSV-ஐ Upload செய்யவும்.")
+        if not answer_key: st.warning(f"மேலே உள்ள **Answer Key & Candidates** பகுதியில் '{active_test_name}'-க்கான Answer Key CSV-ஐ Upload செய்யவும்.")
         else:
             sync_uploader_capture_attribute(True)
             st.session_state.setdefault("hd_cam_reset_counter", 0)
@@ -1847,7 +1861,7 @@ else:
                     st.session_state.current_tab = "hd_cam"; st.session_state.hd_cam_reset_counter += 1; st.session_state[f"hdcam_batch_order_{active_test_id}"] = []; st.session_state[f"hdcam_carousel_idx_{active_test_id}"] = 0; st.rerun()
 
     elif active_nav == "gallery":
-        if not answer_key: st.warning(f"இடதுபுற Menu (>>) திறந்து '{active_test_name}'-க்கான Answer Key CSV-ஐ Upload செய்யவும்.")
+        if not answer_key: st.warning(f"மேலே உள்ள **Answer Key & Candidates** பகுதியில் '{active_test_name}'-க்கான Answer Key CSV-ஐ Upload செய்யவும்.")
         else:
             sync_uploader_capture_attribute(False)
             st.session_state.setdefault("gallery_reset_counter", 0)
