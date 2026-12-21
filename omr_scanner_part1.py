@@ -172,15 +172,15 @@ div[role="radiogroup"] label:has(input:checked) p {
 """, unsafe_allow_html=True)
 
 # ==========================================================
-# Multi-Office Auth, Config & Super Admin Storage
+# Multi-Office Auth, Self-Registration & Super Admin (Mohanraj)
 # ==========================================================
 def get_super_admin_credentials():
     try:
-        u = str(st.secrets.get("SUPER_ADMIN_USER", "admin")).strip() or "admin"
+        u = str(st.secrets.get("SUPER_ADMIN_USER", "Mohanraj")).strip() or "Mohanraj"
         p = str(st.secrets.get("SUPER_ADMIN_PASSWORD", "admin123")).strip() or "admin123"
         return u, p
     except Exception:
-        return "admin", "admin123"
+        return "Mohanraj", "admin123"
 
 def _default_offices_dict():
     try:
@@ -195,7 +195,9 @@ def _default_offices_dict():
             "office_id": "cbe_office",
             "name": "DECGC Coimbatore (Main)",
             "password": "cbe123",
+            "approved": True,
             "active": True,
+            "registered_at": "Default",
             "reg_prefix": "CBD2027",
             "form_heading": "DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, COIMBATORE",
             "enrollment_webhook_url": enr_u,
@@ -214,6 +216,9 @@ def load_offices_config():
             with open(OFFICES_CONFIG_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
             if isinstance(data, dict) and data:
+                for _, v in data.items():
+                    v.setdefault("approved", True)
+                    v.setdefault("active", True)
                 return data
         except Exception:
             pass
@@ -1511,41 +1516,92 @@ def format_duplicate_alert_text(dup_info, new_marks):
 st.markdown('<div class="sd-top-hero"><div class="sd-top-title">StudyDesk</div></div>', unsafe_allow_html=True)
 
 # ==========================================================
-# LOGIN SCREEN (Multi-Office & Super Admin)
+# LOGIN & SELF-REGISTRATION SCREEN
 # ==========================================================
 if not st.session_state.auth_logged_in:
-    _, col_login, _ = st.columns([1.2, 1.6, 1.2])
-    with col_login:
-        with st.container(border=True):
-            st.markdown("<h3 style='text-align:center;color:#3b0764;margin-top:4px;'>🔐 Office / Admin Login</h3>", unsafe_allow_html=True)
-            in_uid = st.text_input("Office ID / Admin User", placeholder="எ.கா: cbe_office அல்லது admin", key="login_uid")
-            in_pwd = st.text_input("Password", type="password", placeholder="Enter password...", key="login_pwd")
-            if st.button("Sign In ➡️", type="primary", use_container_width=True, key="btn_login_submit"):
-                uid_clean = in_uid.strip()
-                sa_user, sa_pass = get_super_admin_credentials()
-                offices_cfg = load_offices_config()
-                if uid_clean == sa_user and in_pwd == sa_pass:
-                    st.session_state.auth_logged_in = True
-                    st.session_state.auth_role = "super_admin"
-                    st.session_state.active_office_id = next(iter(offices_cfg.keys()))
-                    st.session_state.app_page = "home"
-                    st.session_state.nav_history = []
-                    st.rerun()
-                elif uid_clean in offices_cfg:
-                    ocfg = offices_cfg[uid_clean]
-                    if not ocfg.get("active", True):
-                        st.error("இந்த அலுவலகத்தின் கணக்கு தற்காலிகமாக முடக்கப்பட்டுள்ளது (Disabled by Admin).")
-                    elif in_pwd == str(ocfg.get("password", "")):
+    _, col_auth, _ = st.columns([0.9, 2.2, 0.9])
+    with col_auth:
+        auth_tab1, auth_tab2 = st.tabs(["🔐 Office / Admin Login", "📝 Register New Office"])
+
+        with auth_tab1:
+            with st.container(border=True):
+                in_uid = st.text_input("Office ID / Super Admin", placeholder="எ.கா: cbe_office அல்லது Mohanraj", key="login_uid")
+                in_pwd = st.text_input("Password", type="password", placeholder="Enter password...", key="login_pwd")
+                if st.button("Sign In ➡️", type="primary", use_container_width=True, key="btn_login_submit"):
+                    uid_clean = in_uid.strip()
+                    sa_user, sa_pass = get_super_admin_credentials()
+                    offices_cfg = load_offices_config()
+                    if uid_clean.lower() == sa_user.lower() and in_pwd == sa_pass:
                         st.session_state.auth_logged_in = True
-                        st.session_state.auth_role = "office"
-                        st.session_state.active_office_id = uid_clean
+                        st.session_state.auth_role = "super_admin"
+                        st.session_state.active_office_id = next(iter(offices_cfg.keys()))
                         st.session_state.app_page = "home"
                         st.session_state.nav_history = []
                         st.rerun()
+                    elif uid_clean in offices_cfg:
+                        ocfg = offices_cfg[uid_clean]
+                        if not ocfg.get("approved", True):
+                            st.warning("⏳ உங்கள் அலுவலகப் பதிவு **Super Admin (Mohanraj)** ஒப்புதலுக்காகக் காத்திருக்கிறது (Pending Approval).")
+                        elif not ocfg.get("active", True):
+                            st.error("⛔ இந்த அலுவலகத்தின் கணக்கு தற்காலிகமாக முடக்கப்பட்டுள்ளது (Blocked by Admin).")
+                        elif in_pwd == str(ocfg.get("password", "")):
+                            st.session_state.auth_logged_in = True
+                            st.session_state.auth_role = "office"
+                            st.session_state.active_office_id = uid_clean
+                            st.session_state.app_page = "home"
+                            st.session_state.nav_history = []
+                            st.rerun()
+                        else:
+                            st.error("தவறான Password!")
                     else:
-                        st.error("தவறான Password!")
-                else:
-                    st.error("தவறான Office ID / Username!")
+                        st.error("தவறான Office ID / Username!")
+
+        with auth_tab2:
+            with st.container(border=True):
+                st.caption("புதிய அலுவலகம் பதிவு செய்தவுடன் Super Admin (Mohanraj) ஒப்புதல் அளித்த பின் Login செய்யலாம்.")
+                with st.form("self_reg_office_form"):
+                    rc1, rc2 = st.columns(2)
+                    r_oid = rc1.text_input("Desired Office ID (No spaces)*", placeholder="எ.கா: salem_office")
+                    r_name = rc2.text_input("Office Name*", placeholder="எ.கா: DECGC Salem")
+                    rc3, rc4 = st.columns(2)
+                    r_pwd = rc3.text_input("Create Password*", type="password")
+                    r_pref = rc4.text_input("Registration Prefix", value="REG2027")
+                    r_head = st.text_input("Printable Form Heading", value="DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE")
+                    r_enr_u = st.text_input("Your Google Form Enrollment Webhook URL (Optional)")
+                    r_enr_t = st.text_input("Enrollment Webhook Token", value="AD_SEC_2027")
+                    rc5, rc6 = st.columns(2)
+                    r_gd_u = rc5.text_input("Your Google Drive Backup Webhook URL (Optional)")
+                    r_gd_f = rc6.text_input("Your Google Drive Folder ID (Optional)")
+                    if st.form_submit_button("📩 Submit Registration Request", type="primary", use_container_width=True):
+                        offices_cfg = load_offices_config()
+                        sa_user, _ = get_super_admin_credentials()
+                        clean_oid = re.sub(r"[^a-zA-Z0-9_-]", "", r_oid.strip().lower())
+                        if not clean_oid or clean_oid in ("admin", sa_user.lower()):
+                            st.error("சரியான Office ID-ஐ உள்ளிடவும்.")
+                        elif clean_oid in offices_cfg:
+                            st.error("இந்த Office ID ஏற்கனவே பயன்பாட்டில் உள்ளது. வேறு ID முயற்சிக்கவும்.")
+                        elif not r_name.strip() or not r_pwd.strip():
+                            st.error("Office Name மற்றும் Password கட்டாயம் உள்ளிட வேண்டும்.")
+                        else:
+                            offices_cfg[clean_oid] = {
+                                "office_id": clean_oid,
+                                "name": r_name.strip(),
+                                "password": r_pwd.strip(),
+                                "approved": False,
+                                "active": True,
+                                "registered_at": datetime.now().strftime("%d-%m-%Y %I:%M %p"),
+                                "reg_prefix": r_pref.strip() or "REG2027",
+                                "form_heading": r_head.strip(),
+                                "enrollment_webhook_url": r_enr_u.strip(),
+                                "enrollment_webhook_token": r_enr_t.strip(),
+                                "gdrive_webhook_url": r_gd_u.strip(),
+                                "drive_folder_id": r_gd_f.strip(),
+                                "allow_enrollment": True,
+                                "allow_test": True,
+                                "allow_delete": False,
+                            }
+                            save_offices_config(offices_cfg)
+                            st.success(f"✅ '{clean_oid}' பதிவு வெற்றிகரமாக அனுப்பப்பட்டது! Super Admin (Mohanraj) Approve செய்தவுடன் நீங்கள் Login செய்யலாம்.")
     st.stop()
 
 # ==========================================================
@@ -1559,11 +1615,17 @@ _gd_url, _gd_fid, _ = get_gdrive_webhook_config()
 # HOME PAGE: RECTANGULAR MODULE BOXES
 # ==========================================================
 if st.session_state.app_page == "home":
+    offices_all = load_offices_config()
+    pending_offices_cnt = sum(1 for o in offices_all.values() if not o.get("approved", True))
+
     h_info, h_out = st.columns([4.8, 1.2])
-    role_badge = "👑 Super Admin" if is_super_admin() else "🏢 Office"
+    role_badge = "👑 Super Admin (Mohanraj)" if is_super_admin() else "🏢 Office"
     h_info.caption(f"{role_badge} • Active Office: **{active_office_cfg.get('name', get_active_office_id())}**")
     if h_out.button("🚪 Logout", use_container_width=True, key="home_logout_btn"):
         do_logout()
+
+    if is_super_admin() and pending_offices_cnt > 0:
+        st.warning(f"⏳ **{pending_offices_cnt}** புதிய அலுவலகப் பதிவு(கள்) உங்கள் ஒப்புதலுக்காகக் காத்திருக்கின்றன — **Admin Panel**-ஐத் திறந்து Approve செய்யவும்.")
 
     st.markdown('<div class="home-btn-wrap">', unsafe_allow_html=True)
     if is_super_admin():
@@ -1575,7 +1637,8 @@ if st.session_state.app_page == "home":
             if st.button("🧪 Test", use_container_width=True, key="home_btn_test"):
                 navigate_to_page("test")
         with c3:
-            if st.button("👑 Admin Panel", use_container_width=True, key="home_btn_admin"):
+            adm_lbl = f"👑 Admin Panel ({pending_offices_cnt})" if pending_offices_cnt > 0 else "👑 Admin Panel"
+            if st.button(adm_lbl, use_container_width=True, key="home_btn_admin"):
                 navigate_to_page("admin")
     else:
         allow_enr = bool(active_office_cfg.get("allow_enrollment", True))
@@ -1592,15 +1655,47 @@ if st.session_state.app_page == "home":
     st.markdown('</div>', unsafe_allow_html=True)
 
 # ==========================================================
-# SUPER ADMIN PANEL (Office Management & Master Overview)
+# SUPER ADMIN PANEL (Mohanraj — Approvals, Offices & Controls)
 # ==========================================================
 elif st.session_state.app_page == "admin":
     if not is_super_admin():
-        st.error("Super Admin அனுமதி தேவை."); st.stop()
-    render_top_nav_bar("👑 Super Admin Control Panel", "adm")
+        st.error("Super Admin (Mohanraj) அனுமதி தேவை."); st.stop()
+    render_top_nav_bar("👑 Super Admin Panel — Mohanraj", "adm")
     offices_cfg = load_offices_config()
+    pending_oids = [oid for oid, o in offices_cfg.items() if not o.get("approved", True)]
 
-    adm_t1, adm_t2, adm_t3 = st.tabs(["📊 All Offices Overview", "➕ Create New Office", "⚙️ Edit / Block Office"])
+    adm_t0, adm_t1, adm_t2, adm_t3 = st.tabs([
+        f"⏳ Pending Approvals ({len(pending_oids)})",
+        "📊 All Offices Overview",
+        "➕ Create New Office",
+        "⚙️ Edit / Block Office"
+    ])
+
+    with adm_t0:
+        if not pending_oids:
+            st.success("ஒப்புதலுக்காகக் காத்திருக்கும் புதிய அலுவலகங்கள் எதுவும் இல்லை.")
+        else:
+            for p_oid in pending_oids:
+                po = offices_cfg[p_oid]
+                with st.container(border=True):
+                    p_l, p_r = st.columns([3.2, 1.8])
+                    with p_l:
+                        st.markdown(f"**{po.get('name', p_oid)}** (`{p_oid}`) • Prefix: `{po.get('reg_prefix', '-')}`")
+                        st.caption(f"Registered: {po.get('registered_at', '-')} | Heading: {po.get('form_heading', '-')}")
+                        st.caption(f"Form Webhook: {'✅ Provided' if po.get('enrollment_webhook_url') else '—'} | Drive Backup: {'✅ Provided' if po.get('gdrive_webhook_url') else '—'}")
+                    with p_r:
+                        b_ap, b_rj = st.columns(2)
+                        if b_ap.button("✅ Approve", type="primary", key=f"btn_app_{p_oid}", use_container_width=True):
+                            offices_cfg[p_oid]["approved"] = True
+                            offices_cfg[p_oid]["active"] = True
+                            save_offices_config(offices_cfg)
+                            st.toast(f"'{p_oid}' Approve செய்யப்பட்டது!")
+                            st.rerun()
+                        if b_rj.button("❌ Reject", key=f"btn_rej_{p_oid}", use_container_width=True):
+                            del offices_cfg[p_oid]
+                            save_offices_config(offices_cfg)
+                            st.toast(f"'{p_oid}' நிராகரிக்கப்பட்டது!")
+                            st.rerun()
 
     with adm_t1:
         rows = []
@@ -1610,10 +1705,11 @@ elif st.session_state.app_page == "admin":
             for t in o_tests:
                 _, h_file, _, _, _ = get_test_paths(t["id"], oid)
                 total_scans += len(load_history(h_file))
+            status_str = "⏳ Pending" if not o.get("approved", True) else ("✅ Active" if o.get("active", True) else "⛔ Blocked")
             rows.append({
                 "Office ID": oid,
                 "Office Name": o.get("name", ""),
-                "Status": "✅ Active" if o.get("active", True) else "⛔ Blocked",
+                "Status": status_str,
                 "Reg Prefix": o.get("reg_prefix", ""),
                 "Tests": len(o_tests),
                 "Total OMR Scans": total_scans,
@@ -1652,9 +1748,10 @@ elif st.session_state.app_page == "admin":
             p_tst = p2.checkbox("Allow Test (OMR)", value=True)
             p_del = p3.checkbox("Allow Delete Scans", value=False)
             if st.form_submit_button("➕ Create Office", type="primary", use_container_width=True):
+                sa_user, _ = get_super_admin_credentials()
                 clean_oid = re.sub(r"[^a-zA-Z0-9_-]", "", new_oid.strip().lower())
-                if not clean_oid or clean_oid == "admin":
-                    st.error("சரியான Office ID-ஐ உள்ளிடவும் ('admin' பயன்படுத்த முடியாது).")
+                if not clean_oid or clean_oid in ("admin", sa_user.lower()):
+                    st.error("சரியான Office ID-ஐ உள்ளிடவும்.")
                 elif clean_oid in offices_cfg:
                     st.error("இந்த Office ID ஏற்கனவே உள்ளது.")
                 elif not new_opwd.strip():
@@ -1664,7 +1761,9 @@ elif st.session_state.app_page == "admin":
                         "office_id": clean_oid,
                         "name": new_oname.strip() or clean_oid,
                         "password": new_opwd.strip(),
+                        "approved": True,
                         "active": True,
+                        "registered_at": datetime.now().strftime("%d-%m-%Y %I:%M %p"),
                         "reg_prefix": new_oprefix.strip() or "REG2027",
                         "form_heading": new_ohead.strip(),
                         "enrollment_webhook_url": new_oenr_url.strip(),
@@ -1686,9 +1785,10 @@ elif st.session_state.app_page == "admin":
             ec1, ec2 = st.columns(2)
             e_name = ec1.text_input("Office Name", value=ecfg.get("name", ""))
             e_pwd = ec2.text_input("Password", value=ecfg.get("password", ""))
-            ec3, ec4 = st.columns(2)
+            ec3, ec4, ec_ap = st.columns(3)
             e_pref = ec3.text_input("Reg Prefix", value=ecfg.get("reg_prefix", ""))
-            e_act = ec4.checkbox("Account Active (Uncheck to Block Login)", value=bool(ecfg.get("active", True)))
+            e_app = ec_ap.checkbox("Approved", value=bool(ecfg.get("approved", True)))
+            e_act = ec4.checkbox("Active (Uncheck to Block)", value=bool(ecfg.get("active", True)))
             e_head = st.text_input("Printable Form Heading", value=ecfg.get("form_heading", ""))
             e_enr_u = st.text_input("Enrollment Webhook URL", value=ecfg.get("enrollment_webhook_url", ""))
             e_enr_t = st.text_input("Enrollment Webhook Token", value=ecfg.get("enrollment_webhook_token", "AD_SEC_2027"))
@@ -1701,7 +1801,7 @@ elif st.session_state.app_page == "admin":
             e_allow_del = ep3.checkbox("Allow Delete Scans", value=bool(ecfg.get("allow_delete", True)))
             if st.form_submit_button("💾 Save Office Changes", type="primary", use_container_width=True):
                 offices_cfg[edit_oid].update({
-                    "name": e_name.strip(), "password": e_pwd.strip(), "active": e_act,
+                    "name": e_name.strip(), "password": e_pwd.strip(), "approved": e_app, "active": e_act,
                     "reg_prefix": e_pref.strip(), "form_heading": e_head.strip(),
                     "enrollment_webhook_url": e_enr_u.strip(), "enrollment_webhook_token": e_enr_t.strip(),
                     "gdrive_webhook_url": e_gd_u.strip(), "drive_folder_id": e_gd_f.strip(),
