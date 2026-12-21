@@ -626,7 +626,7 @@ def sync_test_to_gdrive(test_id, test_name, exam_date, records):
         if exam_date: df_exp["Exam Date"] = exam_date
         df_exp = df_exp.sort_values(by=["Total Marks", "Correct"], ascending=[False, False]).reset_index(drop=True)
         df_exp.insert(0, "Rank", df_exp.index + 1)
-        cols = ["Rank", "Reg No", "Candidate Name", *(["Exam Date"] if exam_date else []), "Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
+        cols = ["Rank", "Reg No", "Candidate Name", *(["Exam Date"] if exam_date else []), "Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Invalid / Grace", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
         csv_str = df_exp[[c for c in cols if c in df_exp.columns]].to_csv(index=False)
     return post_payload_to_gdrive_webhook({"index_json": index_str, "history_filename": f"backup_{test_id}_history.json", "history_json": hist_str, "csv_filename": f"{safe_name}_Results.csv", "csv_text": csv_str})
 
@@ -970,6 +970,15 @@ def get_test_paths(test_id):
     os.makedirs(d, exist_ok=True)
     return d, os.path.join(d, "history.json"), os.path.join(d, "answer_key.csv"), os.path.join(d, "candidates.csv"), os.path.join(d, "layout.json")
 
+def parse_invalid_questions_text(raw_text):
+    nums = set()
+    for tok in re.split(r"[,;\s]+", str(raw_text or "").strip()):
+        if tok.isdigit():
+            val = int(tok)
+            if 1 <= val <= 200:
+                nums.add(val)
+    return nums
+
 def clean_10_digit_mobile(raw_val):
     s = str(raw_val or "").strip()
     if s.endswith(".0"): s = s[:-2]
@@ -1048,7 +1057,7 @@ def upsert_scan_record(test_dir, history_file, scan_id, reg_no, cand_name, summa
         "id": scan_id, "Reg No": reg_no, "Candidate Name": cand_name, "Mobile No": summary["Mobile_No"], "Date of Birth": summary["DOB"],
         "Gender": summary.get("Gender", ""), "Community": summary["Community"], "PSTM": summary["PSTM"],
         "Scanned Time": datetime.now().strftime("%d-%m-%Y %I:%M %p"), "Total Questions": summary["Total_Questions"],
-        "Correct": summary["Correct"], "Wrong": summary["Wrong"], "Double Shaded": summary["Double_Shaded"],
+        "Correct": summary["Correct"], "Invalid / Grace": summary.get("Invalid_Grace", 0), "Wrong": summary["Wrong"], "Double Shaded": summary["Double_Shaded"],
         "Total Incorrect": summary["Total_Incorrect"], "Option E": summary["Option_E"], "Unanswered": summary["Unanswered"],
         "Total Marks": summary["Marks"], "img_file": img_filename, "strip_file": strip_filename, "audit_file": audit_filename, "settings_sig": settings_sig
     }
@@ -1109,8 +1118,10 @@ def build_whatsapp_result_url(rec, test_name, exam_date="", rank=None, total_q=2
     date_line = f"*Exam Date:* {exam_date.strip()}\n" if str(exam_date or "").strip() else ""
     reg_line = f"*Reg No:* {rec['Reg No']}\n" if rec.get("Reg No", "").strip() else ""
     rank_line = f"*Rank:* {rank}\n" if rank is not None else ""
+    grace_cnt = int(rec.get("Invalid / Grace", 0) or 0)
+    grace_txt = f" | Grace: {grace_cnt}" if grace_cnt > 0 else ""
     note_line = f"\n_{extra_note.strip()}_" if extra_note.strip() else ""
-    msg = f"*District Employment & Career Guidance Centre, Coimbatore - 29*\n*Exam:* {test_name}\n{date_line}{reg_line}*Name:* {rec.get('Candidate Name','').strip() or 'Candidate'}\n{rank_line}*Marks:* {rec['Total Marks']} / {max_marks}\nCorrect: {rec['Correct']} | Wrong: {rec['Total Incorrect']} | Unanswered: {rec['Unanswered']}{note_line}"
+    msg = f"*District Employment & Career Guidance Centre, Coimbatore - 29*\n*Exam:* {test_name}\n{date_line}{reg_line}*Name:* {rec.get('Candidate Name','').strip() or 'Candidate'}\n{rank_line}*Marks:* {rec['Total Marks']} / {max_marks}\nCorrect: {rec['Correct']}{grace_txt} | Wrong: {rec['Total Incorrect']} | Unanswered: {rec['Unanswered']}{note_line}"
     return f"https://web.whatsapp.com/send?phone={phone}&text={quote(msg)}"
 
 def render_single_persistent_whatsapp_button(test_id, rec, wa_url):
@@ -1174,8 +1185,10 @@ def generate_pc_autosender_script(records, test_name, exam_date, total_q, marks_
         date_line = f"*Exam Date:* {exam_date.strip()}\n" if str(exam_date or "").strip() else ""
         reg_line = f"Reg No: {rec['Reg No']}\n" if rec.get("Reg No", "").strip() else ""
         name_val = rec.get("Candidate Name", "").strip() or "Candidate"
+        grace_cnt = int(rec.get("Invalid / Grace", 0) or 0)
+        grace_txt = f" | Grace: {grace_cnt}" if grace_cnt > 0 else ""
         note_line = f"\n_{extra_note.strip()}_" if extra_note.strip() else ""
-        msg = f"*District Employment & Career Guidance Centre, Coimbatore - 29*\n*Exam:* {test_name}\n{date_line}{reg_line}*Name:* {name_val}\n*Rank:* {rank_idx}\n*Marks:* {rec['Total Marks']} / {max_marks}\nCorrect: {rec['Correct']} | Wrong: {rec['Total Incorrect']} | Unanswered: {rec['Unanswered']}{note_line}"
+        msg = f"*District Employment & Career Guidance Centre, Coimbatore - 29*\n*Exam:* {test_name}\n{date_line}{reg_line}*Name:* {name_val}\n*Rank:* {rank_idx}\n*Marks:* {rec['Total Marks']} / {max_marks}\nCorrect: {rec['Correct']}{grace_txt} | Wrong: {rec['Total Incorrect']} | Unanswered: {rec['Unanswered']}{note_line}"
         payload_list.append({"phone": phone, "name": name_val, "msg": msg})
     return f'''import time
 from urllib.parse import quote
@@ -1214,7 +1227,7 @@ def render_swipe_gesture_pad(current_idx, total_count, current_title):
     components.html(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{{margin:0;padding:0;font-family:system-ui,Arial,sans-serif;user-select:none}}.z{{background:#fdf4ff;border:1.5px dashed #9333ea;border-radius:12px;padding:10px 14px;text-align:center;color:#581c87;cursor:grab;touch-action:pan-y}}.m{{font-size:13.5px;font-weight:700}}.s{{font-size:11.5px;color:#7e22ce;margin-top:2px}}</style></head><body><div id="b" class="z"><div id="t" class="m">👈 Swipe Right-to-Left for Next Result ({current_idx+1} / {total_count}) 👉</div><div class="s">{_esc(current_title)}</div></div><script>const b=document.getElementById("b"),t=document.getElementById("t");let sx=null,sy=null;function clk(l){{try{{for(const x of window.parent.document.querySelectorAll("button"))if(x.offsetParent!==null&&x.innerText&&x.innerText.includes(l)&&!x.disabled){{x.click();return}}}}catch(e){{}}}}function end(ex,ey){{if(sx===null)return;const dx=sx-ex,dy=Math.abs((sy||0)-ey);sx=sy=null;if(Math.abs(dx)>42&&Math.abs(dx)>dy){{if(dx>0){{t.innerText="⏭️ அடுத்த மாணவரின் Result...";b.style.background="#dcfce7";clk("Next ➡️")}}else{{t.innerText="⏮️ முந்தைய மாணவரின் Result...";b.style.background="#fef3c7";clk("⬅️ Previous")}}}}}}b.addEventListener("touchstart",e=>{{if(e.touches.length===1){{sx=e.touches[0].clientX;sy=e.touches[0].clientY}}}},{{passive:true}});b.addEventListener("touchend",e=>{{if(e.changedTouches.length===1)end(e.changedTouches[0].clientX,e.changedTouches[0].clientY)}},{{passive:true}});b.addEventListener("mousedown",e=>{{sx=e.clientX;sy=e.clientY}});b.addEventListener("mouseup",e=>end(e.clientX,e.clientY));</script></body></html>""", height=62, scrolling=False)
 
 # ==========================================================
-# OpenCV OMR Detection & Evaluation Engine
+# OpenCV OMR Detection & Evaluation Engine (With Invalid/Grace Marks)
 # ==========================================================
 def decode_candidate_barcode(warped, active_layout, candidates_lookup):
     gray_warped = cv2.cvtColor(warped, cv2.COLOR_BGR2GRAY)
@@ -1322,7 +1335,7 @@ def _read_single_group(thresh, annotated, group_dict, w_mm, h_mm, inner_factor, 
         return ",".join(m[0] for m in marks)
     return ""
 
-def evaluate_omr(image, answer_key, active_layout, candidates_lookup, eval_q, print_mode="color", fill_threshold=0.45, marks_per_q=1.5):
+def evaluate_omr(image, answer_key, active_layout, candidates_lookup, eval_q, print_mode="color", fill_threshold=0.45, marks_per_q=1.5, invalid_questions=None):
     pts_src = find_corner_markers(image)
     if pts_src is None: return None, None, None, None
     warped = cv2.warpPerspective(image, cv2.getPerspectiveTransform(pts_src, np.array([[0,0],[WARP_W,0],[0,WARP_H],[WARP_W,WARP_H]], dtype=np.float32)), (WARP_W, WARP_H))
@@ -1362,9 +1375,10 @@ def evaluate_omr(image, answer_key, active_layout, candidates_lookup, eval_q, pr
 
     q_hw, q_hh = (active_layout.get("bubble_w_mm", 3.60) / 2.0) * PX_PER_MM, (active_layout.get("bubble_h_mm", 2.15) / 2.0) * PX_PER_MM
     eval_hw, eval_hh, draw_hw, draw_hh = max(5, int(round(q_hw * inner_factor))), max(4, int(round(q_hh * inner_factor))), int(round(q_hw)) + 3, int(round(q_hh)) + 3
-    correct_cnt = wrong_cnt = double_cnt = opt_e_cnt = unanswered_cnt = 0
+    correct_cnt = invalid_cnt = wrong_cnt = double_cnt = opt_e_cnt = unanswered_cnt = 0
     details, layout_questions = [], active_layout.get("questions", {})
     actual_q_limit = min(int(eval_q), len(layout_questions))
+    inv_set = set(invalid_questions or [])
 
     for q_num in range(1, actual_q_limit + 1):
         q_coords = layout_questions[str(q_num)]
@@ -1374,7 +1388,15 @@ def evaluate_omr(image, answer_key, active_layout, candidates_lookup, eval_q, pr
             centers[opt] = (cx, cy)
             if check_capsule_fill(thresh, cx, cy, eval_hw, eval_hh) >= fill_threshold: shaded.append(opt)
         correct_ans = answer_key.get(q_num, "")
-        if len(shaded) == 0:
+        is_invalid_q = (q_num in inv_set) or (correct_ans in ("INVALID", "*", "GRACE", "ALL", "CANCELLED"))
+
+        if is_invalid_q:
+            invalid_cnt += 1
+            marked = ",".join(shaded) if shaded else "None"
+            status = "Invalid (Grace Mark)"
+            for opt in shaded:
+                draw_capsule(annotated, centers[opt], draw_hw, draw_hh, (200, 180, 0), 3)
+        elif len(shaded) == 0:
             unanswered_cnt += 1; marked, status = "None", "Unanswered"
         elif len(shaded) > 1:
             double_cnt += 1; marked, status = ",".join(shaded), "Double-Shaded (Wrong)"
@@ -1390,9 +1412,10 @@ def evaluate_omr(image, answer_key, active_layout, candidates_lookup, eval_q, pr
             else:
                 wrong_cnt += 1; status = "Wrong"; draw_capsule(annotated, centers[marked], draw_hw, draw_hh, (0, 0, 255), 3)
                 if correct_ans in OPTIONS: draw_capsule(annotated, centers[correct_ans], draw_hw, draw_hh, (255, 0, 0), 2)
-        details.append({"Question": q_num, "Marked": marked, "Answer_Key": correct_ans, "Status": status})
+        details.append({"Question": q_num, "Marked": marked, "Answer_Key": "INVALID" if is_invalid_q else correct_ans, "Status": status})
 
-    return {"Total_Questions": actual_q_limit, "Mobile_No": final_mobile, "DOB": final_dob, "Gender": final_gender, "Community": final_comm, "PSTM": final_pstm, "Correct": correct_cnt, "Wrong": wrong_cnt, "Double_Shaded": double_cnt, "Total_Incorrect": wrong_cnt + double_cnt, "Option_E": opt_e_cnt, "Unanswered": unanswered_cnt, "Marks": round(correct_cnt * marks_per_q, 2), "Details": details}, annotated, name_strip_img, bc_data
+    total_marks = round((correct_cnt + invalid_cnt) * marks_per_q, 2)
+    return {"Total_Questions": actual_q_limit, "Mobile_No": final_mobile, "DOB": final_dob, "Gender": final_gender, "Community": final_comm, "PSTM": final_pstm, "Correct": correct_cnt, "Invalid_Grace": invalid_cnt, "Wrong": wrong_cnt, "Double_Shaded": double_cnt, "Total_Incorrect": wrong_cnt + double_cnt, "Option_E": opt_e_cnt, "Unanswered": unanswered_cnt, "Marks": total_marks, "Details": details}, annotated, name_strip_img, bc_data
 
 def format_record_title(rec):
     parts = []
@@ -1462,7 +1485,6 @@ elif st.session_state.app_page == "enrollment":
                 st.toast(f"📋 {auto_msg}")
         st.session_state["enr_auto_synced"] = True
 
-    # 1. Enrollment Settings (Top — stays as is)
     with st.expander("⚙️ Enrollment Settings, Google Form Sync & CSV Upload", expanded=st.session_state.enrolled_df.empty):
         sc1, sc2, sc3 = st.columns([1.2, 0.8, 2.4])
         sc1.text_input("Registration Prefix", key="enr_reg_prefix")
@@ -1494,7 +1516,6 @@ elif st.session_state.app_page == "enrollment":
     if total_enrolled > 0 and "Study_Circle_Reg_No" not in df_enr.columns:
         df_enr.insert(0, "Study_Circle_Reg_No", [f"{reg_prefix}{int(start_num) + i:04d}" for i in range(total_enrolled)])
 
-    # 2. Two Top Boxes Side-by-Side: [Total Enrolled Students] & [QR Code & Pre-filled Form]
     box_l, box_r = st.columns(2, gap="medium")
     is_list_view = (st.session_state.enr_subview == "list")
 
@@ -1527,7 +1548,6 @@ elif st.session_state.app_page == "enrollment":
     if total_enrolled == 0:
         st.info("மேலே உள்ள **Sync Now from Google Form** பட்டனை அழுத்தவும் அல்லது CSV கோப்பை Upload செய்யவும்.")
     else:
-        # Shared Date Filter + Search for both views
         date_col_name, parsed_dates = _detect_enrollment_date_series(df_enr)
         view_enr = df_enr.copy()
 
@@ -1552,7 +1572,6 @@ elif st.session_state.app_page == "enrollment":
                 q_low = search_q.strip().lower()
                 view_enr = view_enr[view_enr.apply(lambda r: q_low in " ".join(r.astype(str)).lower(), axis=1)]
 
-        # SUB-VIEW 1: TOTAL ENROLLED STUDENTS LIST
         if st.session_state.enr_subview == "list":
             st.caption(f"Showing **{len(view_enr)}** of **{total_enrolled}** enrolled students")
             st.dataframe(view_enr, use_container_width=True, height=340)
@@ -1569,8 +1588,6 @@ elif st.session_state.app_page == "enrollment":
                     _, _, _, target_cand_csv, _ = get_test_paths(target_tid)
                     view_enr.to_csv(target_cand_csv, index=False)
                     st.success("மாணவர் பட்டியல் Active Test-ன் OMR Candidates-ஆக இணைக்கப்பட்டது!")
-
-        # SUB-VIEW 2: QR CODE & PRE-FILLED FORM (DIRECTLY ON TOP)
         else:
             if view_enr.empty:
                 st.warning("தேடிய / தேர்ந்தெடுத்த தேதிக்குப் பொருந்தும் மாணவர் இல்லை.")
@@ -1597,7 +1614,7 @@ elif st.session_state.app_page == "enrollment":
                     st.download_button("📥 Download Batch QR ID Cards (HTML)", batch_html.encode("utf-8"), "batch_qr_id_cards.html", "text/html", type="primary")
 
 # ==========================================================
-# MODULE B: TEST / OMR EVALUATION (Manual Test Selection)
+# MODULE B: TEST / OMR EVALUATION (Manual Test + Invalid Marks)
 # ==========================================================
 elif st.session_state.app_page == "test":
     nav_l, nav_r = st.columns([1.2, 4.8])
@@ -1719,6 +1736,14 @@ elif st.session_state.app_page == "test":
                 eval_q_count = int(sc_1.number_input(f"Questions (Max: {MAX_LAYOUT_Q})", min_value=1, max_value=MAX_LAYOUT_Q, value=int(default_q_count), step=1, key=f"eval_q_{active_test_id}_{MAX_LAYOUT_Q}_{key_hash}"))
                 marks_per_q = sc_2.number_input("Marks per Question", min_value=0.5, max_value=5.0, value=1.5, step=0.5, key=f"mpq_{active_test_id}")
                 sensitivity = sc_3.slider("Shading Sensitivity", 0.25, 0.75, 0.45, 0.05, key=f"sens_{active_test_id}")
+                invalid_q_raw = st.text_input(
+                    "Invalid / Grace Questions — Full Marks to All (Optional)",
+                    placeholder="எ.கா: 12, 45, 88 (அல்லது Answer Key CSV-ல் INVALID / * எனப் போடலாம்)",
+                    key=f"invalid_qs_{active_test_id}"
+                )
+                invalid_q_set = parse_invalid_questions_text(invalid_q_raw)
+                if invalid_q_set:
+                    st.caption(f"✅ Grace Marks வழங்கப்படும் கேள்விகள் ({len(invalid_q_set)}): {', '.join(str(x) for x in sorted(invalid_q_set))}")
                 mode_choice = st.radio("OMR Print Mode", ["Color Print (Pink/Magenta OMR)", "Black & White / Photocopy"], horizontal=True, key=f"pmode_{active_test_id}")
                 print_mode = "color" if "Color" in mode_choice else "bw"
                 if wh_url and wh_fid:
@@ -1731,7 +1756,8 @@ elif st.session_state.app_page == "test":
                             st.warning(msg_r)
 
         candidates_lookup = build_candidates_lookup(ACTIVE_LAYOUT, SAVED_CAND_CSV)
-        settings_sig = f"{active_test_id}_{key_hash}_{MAX_LAYOUT_Q}_{eval_q_count}_{print_mode}_{sensitivity}_{marks_per_q}"
+        inv_sig = "-".join(str(x) for x in sorted(invalid_q_set)) if invalid_q_set else "none"
+        settings_sig = f"{active_test_id}_{key_hash}_{MAX_LAYOUT_Q}_{eval_q_count}_{print_mode}_{sensitivity}_{marks_per_q}_{inv_sig}"
         saved_records = load_history(HISTORY_FILE)
         pending_count = sum(1 for r in saved_records if not r.get("Candidate Name", "").strip())
 
@@ -1752,7 +1778,7 @@ elif st.session_state.app_page == "test":
         def process_image_bytes(raw_bytes):
             img = cv2.imdecode(np.frombuffer(raw_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
             if img is None: return None, None
-            summary, annotated_img, name_strip_img, bc_data = evaluate_omr(img, answer_key, ACTIVE_LAYOUT, candidates_lookup, eval_q_count, print_mode, sensitivity, marks_per_q)
+            summary, annotated_img, name_strip_img, bc_data = evaluate_omr(img, answer_key, ACTIVE_LAYOUT, candidates_lookup, eval_q_count, print_mode, sensitivity, marks_per_q, invalid_questions=invalid_q_set)
             if summary is None: return None, None
             reg_no, cand_name = bc_data.get("reg_no", "").strip(), bc_data.get("name", "").strip()
             img_hash = hashlib.md5(raw_bytes).hexdigest()[:12]
@@ -1827,15 +1853,21 @@ elif st.session_state.app_page == "test":
             render_swipe_gesture_pad(cur_idx, total, f"{format_record_title(rec)}  |  Marks: {rec['Total Marks']} ({rec['Correct']}/{rec_q})")
             with st.container(border=True):
                 if dup_lookup and dup_lookup.get(rec["id"]): st.warning(format_duplicate_alert_text(dup_lookup[rec["id"]], rec["Total Marks"]))
-                m1, m2, m3, m4, m5, m6 = st.columns(6)
-                m1.metric("Correct", f"{rec['Correct']}/{rec_q}"); m2.metric("Wrong", rec["Wrong"]); m3.metric("Double Shaded", rec["Double Shaded"]); m4.metric("Option E", rec["Option E"]); m5.metric("Unanswered", rec["Unanswered"]); m6.metric("Marks", rec["Total Marks"])
+                m1, m2, m3, m4, m5, m6, m7 = st.columns(7)
+                m1.metric("Correct", f"{rec['Correct']}/{rec_q}")
+                m2.metric("Invalid/Grace", rec.get("Invalid / Grace", 0))
+                m3.metric("Wrong", rec["Wrong"])
+                m4.metric("Double Shaded", rec["Double Shaded"])
+                m5.metric("Option E", rec["Option E"])
+                m6.metric("Unanswered", rec["Unanswered"])
+                m7.metric("Marks", rec["Total Marks"])
                 render_inline_details_editor(rec, f"{state_key_prefix}_card", current_tab_lock)
                 if ranked_sorted is not None:
                     cand_rank = next((i + 1 for i, r in enumerate(ranked_sorted) if r["id"] == rec["id"]), None)
                     render_single_persistent_whatsapp_button(active_test_id, rec, build_whatsapp_result_url(rec, active_test_name, exam_date=active_test_date, rank=cand_rank, total_q=rec_q, marks_per_q=marks_per_q, extra_note=extra_note))
                 if st.checkbox("Show Annotated OMR Sheet", value=True, key=f"{state_key_prefix}_show_img_{active_test_id}_{rec['id']}"):
                     img_path = os.path.join(TEST_DIR, rec.get("img_file", ""))
-                    if os.path.exists(img_path): st.image(img_path, caption="Green: Correct | Red: Wrong | Orange: Double-Shaded | Blue: Actual Key | Grey: Option E", use_container_width=True)
+                    if os.path.exists(img_path): st.image(img_path, caption="Green: Correct | Cyan: Invalid/Grace | Red: Wrong | Orange: Double-Shaded | Blue: Actual Key | Grey: Option E", use_container_width=True)
                 if allow_delete:
                     safe_tf = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in active_test_name)
                     c_dl, c_del = st.columns(2)
@@ -1932,6 +1964,7 @@ elif st.session_state.app_page == "test":
                 for r in records:
                     for k in ("Reg No", "Candidate Name", "Mobile No", "Date of Birth", "Gender", "Community", "PSTM"): r.setdefault(k, "")
                     r.setdefault("Total Questions", eval_q_count)
+                    r.setdefault("Invalid / Grace", 0)
                 safe_tf = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in active_test_name)
                 with st.expander("📲 Send Results on WhatsApp (Same Tab in Chrome)", expanded=False):
                     wa_extra_note = st.text_input("கூடுதல் செய்தி (Optional)", placeholder="எ.கா: Next Mock Test on Sunday 10:00 AM", key=f"wa_note_{active_test_id}")
@@ -1947,9 +1980,9 @@ elif st.session_state.app_page == "test":
                 if "Rank List" in sort_mode:
                     export_df = export_df.sort_values(by=["Total Marks", "Correct"], ascending=[False, False]).reset_index(drop=True)
                     export_df.insert(0, "Rank", export_df.index + 1)
-                    summary_cols = ["Rank", "Reg No", "Candidate Name"] + date_part + ["Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
+                    summary_cols = ["Rank", "Reg No", "Candidate Name"] + date_part + ["Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Invalid / Grace", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
                 else:
-                    summary_cols = ["Reg No", "Candidate Name"] + date_part + ["Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
+                    summary_cols = ["Reg No", "Candidate Name"] + date_part + ["Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Invalid / Grace", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
                 summary_df = export_df[summary_cols]
                 with st.expander("📊 Full Rank List Table, Google Drive Backup & CSV Download", expanded=False):
                     st.dataframe(summary_df, use_container_width=True)
