@@ -51,14 +51,14 @@ button[kind="header"] {
 /* Minimal Top Title Banner (Just StudyDesk) */
 .sd-top-hero {
     background: linear-gradient(125deg, #3b0764 0%, #7e22ce 52%, #db2777 100%);
-    padding: 26px 24px;
+    padding: 24px 24px;
     border-radius: 20px;
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
     box-shadow: 0 14px 34px rgba(126, 34, 206, 0.20);
 }
 .sd-top-title {
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 800;
     margin: 0;
     letter-spacing: -0.5px;
@@ -94,7 +94,7 @@ button[kind="header"] {
     border: 1.5px solid #f3e8ff;
     border-left: 5px solid #9333ea;
     border-radius: 16px;
-    padding: 16px 18px;
+    padding: 15px 18px;
     box-shadow: 0 6px 20px rgba(126, 34, 206, 0.06);
     display: flex;
     justify-content: space-between;
@@ -102,15 +102,10 @@ button[kind="header"] {
     gap: 12px;
     margin-bottom: 8px;
 }
-.ad-card.active-card {
-    border-color: #c084fc;
-    box-shadow: 0 10px 26px rgba(126, 34, 206, 0.14);
-}
 .ad-card.coral { border-left-color: #db2777; }
-.ad-card.coral.active-card { border-color: #f472b6; box-shadow: 0 10px 26px rgba(219, 39, 119, 0.14); }
 .ad-card.amber { border-left-color: #f59e0b; }
 .ad-card-lbl { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.7px; }
-.ad-card-val { font-size: 26px; font-weight: 800; color: #3b0764; margin-top: 3px; }
+.ad-card-val { font-size: 25px; font-weight: 800; color: #3b0764; margin-top: 3px; }
 .ad-card-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
 
 /* Segmented Pill Navigation */
@@ -175,6 +170,57 @@ div[role="radiogroup"] label:has(input:checked) p {
 }
 </style>
 """, unsafe_allow_html=True)
+
+# ==========================================================
+# Navigation History Helpers (Back + Home)
+# ==========================================================
+st.session_state.setdefault("app_page", "home")
+st.session_state.setdefault("nav_history", [])
+
+def _current_nav_snapshot():
+    return {
+        "app_page": st.session_state.get("app_page", "home"),
+        "test_selector": st.session_state.get("test_selector", "__none__"),
+        "current_tab": st.session_state.get("current_tab", "hd_cam"),
+    }
+
+def push_nav_snapshot():
+    snap = _current_nav_snapshot()
+    hist = st.session_state.nav_history
+    if not hist or hist[-1] != snap:
+        hist.append(snap)
+        if len(hist) > 20:
+            hist.pop(0)
+
+def navigate_to_page(target_page):
+    push_nav_snapshot()
+    st.session_state.app_page = target_page
+    st.rerun()
+
+def go_back_step():
+    hist = st.session_state.nav_history
+    if hist:
+        prev = hist.pop()
+        st.session_state.app_page = prev.get("app_page", "home")
+        if prev.get("app_page") == "test":
+            st.session_state.pending_test_id = prev.get("test_selector", "__none__")
+            st.session_state.current_tab = prev.get("current_tab", "hd_cam")
+    else:
+        st.session_state.app_page = "home"
+    st.rerun()
+
+def go_home_permanent():
+    st.session_state.nav_history = []
+    st.session_state.app_page = "home"
+    st.rerun()
+
+def render_top_nav_bar(title_text, key_prefix):
+    c_back, c_home, c_title = st.columns([0.85, 0.85, 4.3])
+    if c_back.button("⬅️ Back", key=f"{key_prefix}_btn_back", use_container_width=True):
+        go_back_step()
+    if c_home.button("🏠 Home", key=f"{key_prefix}_btn_home", use_container_width=True):
+        go_home_permanent()
+    c_title.markdown(f"<h3 style='margin:4px 0 0 6px;color:#3b0764;'>{title_text}</h3>", unsafe_allow_html=True)
 
 # ==========================================================
 # Pure-Python Code 128 Encoder & Decoder (for OMR)
@@ -452,8 +498,8 @@ def build_trendy_id_card_html(heading: str, reg_no: str, row_dict: dict, theme: 
 
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
       @page {{ size: A4 portrait; margin: 12mm; }}
-      body {{ font-family: "Plus Jakarta Sans", "Nirmala UI", Arial, sans-serif; background: #fdf4ff; margin: 0; padding: 14px; }}
-      .card {{ width: 470px; margin: auto; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px rgba(126,34,206,.15); border: 1px solid #f3e8ff; }}
+      body {{ font-family: "Plus Jakarta Sans", "Nirmala UI", Arial, sans-serif; background: #fdf4ff; margin: 0; padding: 10px; }}
+      .card {{ width: 100%; max-width: 470px; margin: auto; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 18px 40px rgba(126,34,206,.15); border: 1px solid #f3e8ff; }}
       .top {{ background: linear-gradient(135deg, {dark} 0%, {primary} 55%, {accent} 100%); color: #fff; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }}
       .logo-wrap {{ background: rgba(255,255,255,.96); border-radius: 12px; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }}
       .logo-wrap img {{ width: 42px !important; height: 42px !important; }}
@@ -1430,9 +1476,6 @@ def format_duplicate_alert_text(dup_info, new_marks):
         return f"⚠️ **ஒரே Mobile Number எச்சரிக்கை ({dup_info['mobile']})!** இதே எண்ணில் **{dup_info['name']}** ({dup_info['prev_time']}, மதிப்பெண்: **{dup_info['prev_marks']}**) ஏற்கனவே உள்ளார். இது **புதிய தனிப் பதிவாக** சேமிக்கப்பட்டுள்ளது."
     return f"⚠️ **Duplicate Photo எச்சரிக்கை!** இதே OMR படம் (**Mobile:** {dup_info.get('mobile','-')} | **பெயர்:** {dup_info['name']}) ஏற்கனவே **{dup_info['prev_time']}** அன்று ஸ்கேன் செய்யப்பட்டுள்ளது ({dup_info['prev_marks']} → **{new_marks}**)."
 
-SPARKLINE_SVG = '<svg width="80" height="34" viewBox="0 0 88 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 30 L18 22 L34 25 L52 12 L68 16 L86 4" stroke="#9333ea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 30 L18 22 L34 25 L52 12 L68 16 L86 4 L86 35 L2 35 Z" fill="url(#g)" opacity="0.22"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#db2777"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs></svg>'
-QR_ICON_SVG = '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#db2777" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="#db2777" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="#db2777" stroke-width="2"/><path d="M14 14H17V17H14V14ZM18 18H21V21H18V18ZM14 19H16V21H14V19ZM19 14H21V16H19V14Z" fill="#7e22ce"/></svg>'
-
 # ==========================================================
 # Top Header (ONLY "StudyDesk") + Page Router
 # ==========================================================
@@ -1440,9 +1483,6 @@ _enr_url, _ = get_enrollment_webhook_config()
 _gd_url, _gd_fid, _ = get_gdrive_webhook_config()
 
 st.markdown('<div class="sd-top-hero"><div class="sd-top-title">StudyDesk</div></div>', unsafe_allow_html=True)
-
-if "app_page" not in st.session_state:
-    st.session_state.app_page = "home"
 
 # ==========================================================
 # HOME PAGE: ONLY TWO RECTANGULAR BOXES (Enrollment & Test)
@@ -1452,29 +1492,22 @@ if st.session_state.app_page == "home":
     _, col_enr, col_test, _ = st.columns([0.6, 2.0, 2.0, 0.6], gap="large")
     with col_enr:
         if st.button("📝 Enrollment", use_container_width=True, key="home_btn_enrollment"):
-            st.session_state.app_page = "enrollment"
-            st.rerun()
+            navigate_to_page("enrollment")
     with col_test:
         if st.button("🧪 Test", use_container_width=True, key="home_btn_test"):
-            st.session_state.app_page = "test"
-            st.rerun()
+            navigate_to_page("test")
     st.markdown('</div>', unsafe_allow_html=True)
 
 # ==========================================================
-# MODULE A: ENROLLMENT (Top 2 Boxes: Enrolled Students + QR & Pre-filled Form)
+# MODULE A: ENROLLMENT (3 Direct Tabs + Split-Screen Preview)
 # ==========================================================
 elif st.session_state.app_page == "enrollment":
-    nav_l, nav_r = st.columns([1.2, 4.8])
-    if nav_l.button("⬅️ Back to Home", key="enr_back_home", use_container_width=True):
-        st.session_state.app_page = "home"
-        st.rerun()
-    nav_r.markdown("<h3 style='margin:4px 0 0 0;color:#3b0764;'>📝 Enrollment</h3>", unsafe_allow_html=True)
+    render_top_nav_bar("📝 Enrollment", "enr")
 
     st.session_state.setdefault("enrolled_df", pd.DataFrame())
     st.session_state.setdefault("enr_reg_prefix", "CBD2027")
     st.session_state.setdefault("enr_start_num", 1)
     st.session_state.setdefault("enr_form_heading", "DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, COIMBATORE")
-    st.session_state.setdefault("enr_subview", "list")
 
     # Auto-Sync on wake-up
     if _enr_url and st.session_state.enrolled_df.empty and not st.session_state.get("enr_auto_synced"):
@@ -1516,68 +1549,83 @@ elif st.session_state.app_page == "enrollment":
     if total_enrolled > 0 and "Study_Circle_Reg_No" not in df_enr.columns:
         df_enr.insert(0, "Study_Circle_Reg_No", [f"{reg_prefix}{int(start_num) + i:04d}" for i in range(total_enrolled)])
 
-    box_l, box_r = st.columns(2, gap="medium")
-    is_list_view = (st.session_state.enr_subview == "list")
+    def _render_enr_filters(base_df, tab_key, stacked=False):
+        date_col_name, parsed_dates = _detect_enrollment_date_series(base_df)
+        filtered = base_df.copy()
+        if stacked:
+            if date_col_name is not None:
+                valid_dates = sorted(d for d in parsed_dates.dropna().unique())
+                df_mode = st.selectbox("📅 Date Filter", ["All Dates", "Specific Date", "Date Range"], key=f"enr_df_{tab_key}")
+                if df_mode == "Specific Date" and valid_dates:
+                    picked_d = st.date_input("Select Date", value=valid_dates[-1], format="DD/MM/YYYY", key=f"enr_sd_{tab_key}")
+                    filtered = filtered[parsed_dates == picked_d]
+                elif df_mode == "Date Range" and valid_dates:
+                    dr1, dr2 = st.columns(2)
+                    d_from = dr1.date_input("From Date", value=valid_dates[0], format="DD/MM/YYYY", key=f"enr_fd_{tab_key}")
+                    d_to = dr2.date_input("To Date", value=valid_dates[-1], format="DD/MM/YYYY", key=f"enr_td_{tab_key}")
+                    filtered = filtered[(parsed_dates >= d_from) & (parsed_dates <= d_to)]
+            q = st.text_input("🔎 Search Name / Reg No / Mobile", placeholder="Type & press Enter...", key=f"enr_q_{tab_key}")
+            if q.strip():
+                ql = q.strip().lower()
+                mask = filtered.astype(str).apply(lambda col: col.str.lower().str.contains(ql, regex=False, na=False)).any(axis=1)
+                filtered = filtered[mask]
+        else:
+            fc1, fc2 = st.columns([1.4, 2.0])
+            with fc1:
+                if date_col_name is not None:
+                    valid_dates = sorted(d for d in parsed_dates.dropna().unique())
+                    df_mode = st.selectbox("📅 Date Filter", ["All Dates", "Specific Date", "Date Range"], key=f"enr_df_{tab_key}")
+                    if df_mode == "Specific Date" and valid_dates:
+                        picked_d = st.date_input("Select Date", value=valid_dates[-1], format="DD/MM/YYYY", key=f"enr_sd_{tab_key}")
+                        filtered = filtered[parsed_dates == picked_d]
+                    elif df_mode == "Date Range" and valid_dates:
+                        dr1, dr2 = st.columns(2)
+                        d_from = dr1.date_input("From Date", value=valid_dates[0], format="DD/MM/YYYY", key=f"enr_fd_{tab_key}")
+                        d_to = dr2.date_input("To Date", value=valid_dates[-1], format="DD/MM/YYYY", key=f"enr_td_{tab_key}")
+                        filtered = filtered[(parsed_dates >= d_from) & (parsed_dates <= d_to)]
+                else:
+                    st.caption("📅 Date Filter: Timestamp / Date column காணப்படவில்லை.")
+            with fc2:
+                q = st.text_input("🔎 Search by Name / Reg No / Mobile (Press Enter)", placeholder="Type student name, reg no, or mobile...", key=f"enr_q_{tab_key}")
+                if q.strip():
+                    ql = q.strip().lower()
+                    mask = filtered.astype(str).apply(lambda col: col.str.lower().str.contains(ql, regex=False, na=False)).any(axis=1)
+                    filtered = filtered[mask]
+        return filtered
 
-    with box_l:
-        cls_l = "ad-card active-card" if is_list_view else "ad-card"
-        st.markdown(
-            f"<div class='{cls_l}'><div><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div>"
-            f"<div class='ad-card-val'>{total_enrolled}</div>"
-            f"<div class='ad-card-sub'>Student List, Date Filter &amp; CSV Export</div></div>{SPARKLINE_SVG}</div>",
-            unsafe_allow_html=True
-        )
-        if st.button("📋 View Enrolled Students", type=("primary" if is_list_view else "secondary"), use_container_width=True, key="btn_subview_list"):
-            st.session_state.enr_subview = "list"
-            st.rerun()
-
-    with box_r:
-        cls_r = "ad-card coral active-card" if not is_list_view else "ad-card coral"
-        st.markdown(
-            f"<div class='{cls_r}'><div><div class='ad-card-lbl'>QR CODE &amp; PRE-FILLED FORM</div>"
-            f"<div class='ad-card-val' style='font-size:22px;'>ID Card &amp; A4 Form</div>"
-            f"<div class='ad-card-sub'>QR ID Card, Printable A4 &amp; Batch Print</div></div>{QR_ICON_SVG}</div>",
-            unsafe_allow_html=True
-        )
-        if st.button("🪪 Open QR Code & Pre-filled Form", type=("primary" if not is_list_view else "secondary"), use_container_width=True, key="btn_subview_cards"):
-            st.session_state.enr_subview = "cards"
-            st.rerun()
-
-    st.divider()
+    def _student_label_map(sub_df):
+        labels = {}
+        for _, r in sub_df.iterrows():
+            rd = r.to_dict()
+            reg = str(rd.get("Study_Circle_Reg_No", "")).strip()
+            nm = _pick_field(rd, ["full name", "candidate name", "student name", "name"], exclude=["father", "mother", "parent", "guardian", "course", "centre"]) or "CANDIDATE"
+            mb = _pick_field(rd, ["mobile", "phone", "whatsapp", "contact"], exclude=["parent", "guardian", "father", "mother"])
+            labels[reg] = f"{reg} — {nm}" + (f" ({mb})" if mb else "")
+        return labels
 
     if total_enrolled == 0:
         st.info("மேலே உள்ள **Sync Now from Google Form** பட்டனை அழுத்தவும் அல்லது CSV கோப்பை Upload செய்யவும்.")
     else:
-        date_col_name, parsed_dates = _detect_enrollment_date_series(df_enr)
-        view_enr = df_enr.copy()
+        tab_list, tab_id, tab_a4 = st.tabs([
+            f"📋 Total Enrolled Students ({total_enrolled})",
+            "🪪 ID Card",
+            "🖨️ A4 Form"
+        ])
 
-        flt_c1, flt_c2 = st.columns([1.4, 2.0])
-        with flt_c1:
-            if date_col_name is not None:
-                valid_dates = sorted(d for d in parsed_dates.dropna().unique())
-                df_mode = st.selectbox("📅 Date Filter", ["All Dates", "Specific Date", "Date Range"], key="enr_date_filter_mode")
-                if df_mode == "Specific Date" and valid_dates:
-                    picked_d = st.date_input("Select Date", value=valid_dates[-1], format="DD/MM/YYYY", key="enr_single_date")
-                    view_enr = view_enr[parsed_dates == picked_d]
-                elif df_mode == "Date Range" and valid_dates:
-                    dr1, dr2 = st.columns(2)
-                    d_from = dr1.date_input("From Date", value=valid_dates[0], format="DD/MM/YYYY", key="enr_from_date")
-                    d_to = dr2.date_input("To Date", value=valid_dates[-1], format="DD/MM/YYYY", key="enr_to_date")
-                    view_enr = view_enr[(parsed_dates >= d_from) & (parsed_dates <= d_to)]
-            else:
-                st.caption("📅 Date Filter: Timestamp / Date column காணப்படவில்லை.")
-        with flt_c2:
-            search_q = st.text_input("🔎 Search Student (Name / Reg No / Mobile)", placeholder="Type to filter enrolled candidates...", key="enr_search_box")
-            if search_q.strip():
-                q_low = search_q.strip().lower()
-                view_enr = view_enr[view_enr.apply(lambda r: q_low in " ".join(r.astype(str)).lower(), axis=1)]
-
-        if st.session_state.enr_subview == "list":
-            st.caption(f"Showing **{len(view_enr)}** of **{total_enrolled}** enrolled students")
-            st.dataframe(view_enr, use_container_width=True, height=340)
+        # TAB 1: TOTAL ENROLLED STUDENTS
+        with tab_list:
+            view_list = _render_enr_filters(df_enr, "list", stacked=False)
+            st.caption(f"Showing **{len(view_list)}** of **{total_enrolled}** enrolled students")
+            st.dataframe(view_list, use_container_width=True, height=340)
             dl_e1, dl_e2 = st.columns(2)
-            dl_e1.download_button("📥 Download Filtered List (CSV)", view_enr.to_csv(index=False).encode("utf-8"), f"enrolled_students_{datetime.now().strftime('%Y%m%d')}.csv", "text/csv", use_container_width=True)
-            if dl_e2.button("➡️ Send List to Active Test OMR Candidates", use_container_width=True):
+            dl_e1.download_button(
+                "📥 Download Filtered List (CSV)",
+                view_list.to_csv(index=False).encode("utf-8"),
+                f"enrolled_students_{datetime.now().strftime('%Y%m%d')}.csv",
+                "text/csv",
+                use_container_width=True
+            )
+            if dl_e2.button("➡️ Send List to Active Test OMR Candidates", use_container_width=True, key="btn_send_to_omr"):
                 avail_tests = load_tests_index()
                 target_tid = st.session_state.get("test_selector", "")
                 if not target_tid or target_tid == "__none__":
@@ -1586,42 +1634,91 @@ elif st.session_state.app_page == "enrollment":
                     st.warning("முதலில் **Test** பகுதியில் ஒரு புதிய Test-ஐ உருவாக்கவும்.")
                 else:
                     _, _, _, target_cand_csv, _ = get_test_paths(target_tid)
-                    view_enr.to_csv(target_cand_csv, index=False)
+                    view_list.to_csv(target_cand_csv, index=False)
                     st.success("மாணவர் பட்டியல் Active Test-ன் OMR Candidates-ஆக இணைக்கப்பட்டது!")
-        else:
-            if view_enr.empty:
-                st.warning("தேடிய / தேர்ந்தெடுத்த தேதிக்குப் பொருந்தும் மாணவர் இல்லை.")
-            else:
-                c_sel, c_theme = st.columns([2.2, 1])
-                sel_reg = c_sel.selectbox("Select Student Registration Number", view_enr["Study_Circle_Reg_No"].tolist(), key="enr_sel_reg_box")
-                theme_labels = {"sunset_plum": "Sunset Violet & Coral", "royal_indigo": "Royal Indigo", "emerald_pro": "Emerald Pro", "ocean_sky": "Ocean Sky"}
-                card_theme = c_theme.selectbox("ID Card Theme", list(theme_labels.keys()), format_func=lambda k: theme_labels[k], key="enr_card_theme")
-                sel_row = view_enr[view_enr["Study_Circle_Reg_No"] == sel_reg].iloc[0].to_dict()
-                id_card_html = build_trendy_id_card_html(form_heading, sel_reg, sel_row, theme=card_theme)
-                form_html = build_printable_enrollment_form_html(form_heading, sel_reg, sel_row)
 
-                id_tab, form_tab, batch_tab = st.tabs(["🪪 QR ID Card", "🖨️ Printable A4 Form", "📦 Batch QR ID Cards"])
-                with id_tab:
-                    components.html(id_card_html, height=350, scrolling=False)
-                    st.download_button(f"📥 Download QR ID Card ({sel_reg} - HTML)", id_card_html.encode("utf-8"), f"{sel_reg}_QR_ID_Card.html", "text/html", type="primary")
-                with form_tab:
-                    st.download_button(f"📥 Download Printable A4 Form ({sel_reg} - HTML)", form_html.encode("utf-8"), f"{sel_reg}_enrollment_form.html", "text/html", type="primary")
-                    with st.expander("👁️ Preview Printable A4 Form", expanded=True):
-                        components.html(form_html, height=740, scrolling=True)
-                with batch_tab:
-                    batch_html = "".join(build_trendy_id_card_html(form_heading, r["Study_Circle_Reg_No"], r.to_dict(), theme=card_theme) for _, r in view_enr.head(20).iterrows())
-                    st.caption(f"Showing first {min(20, len(view_enr))} filtered QR ID cards for quick A4 printing.")
-                    st.download_button("📥 Download Batch QR ID Cards (HTML)", batch_html.encode("utf-8"), "batch_qr_id_cards.html", "text/html", type="primary")
+        # TAB 2: ID CARD (Split-Screen: Controls Left | Live Preview Right)
+        with tab_id:
+            id_left, id_right = st.columns([1.25, 1.75], gap="large")
+            with id_left:
+                view_id = _render_enr_filters(df_enr, "id", stacked=True)
+                if view_id.empty:
+                    st.warning("தேடிய பெயர் / தேதிக்குப் பொருந்தும் மாணவர் இல்லை.")
+                    sel_reg_id, id_card_html = None, None
+                else:
+                    st.caption(f"Matched **{len(view_id)}** student(s)")
+                    lbl_map_id = _student_label_map(view_id)
+                    sel_reg_id = st.selectbox(
+                        "Select Student",
+                        options=list(lbl_map_id.keys()),
+                        format_func=lambda k: lbl_map_id[k],
+                        key="enr_sel_reg_id_tab"
+                    )
+                    theme_labels = {"sunset_plum": "Sunset Violet & Coral", "royal_indigo": "Royal Indigo", "emerald_pro": "Emerald Pro", "ocean_sky": "Ocean Sky"}
+                    card_theme = st.selectbox("ID Card Theme", list(theme_labels.keys()), format_func=lambda k: theme_labels[k], key="enr_card_theme_tab")
+                    sel_row_id = view_id[view_id["Study_Circle_Reg_No"] == sel_reg_id].iloc[0].to_dict()
+                    id_card_html = build_trendy_id_card_html(form_heading, sel_reg_id, sel_row_id, theme=card_theme)
+
+                    st.download_button(
+                        f"📥 Download QR ID Card ({sel_reg_id})",
+                        id_card_html.encode("utf-8"),
+                        f"{sel_reg_id}_QR_ID_Card.html",
+                        "text/html",
+                        type="primary",
+                        use_container_width=True
+                    )
+                    batch_html = "".join(
+                        build_trendy_id_card_html(form_heading, r["Study_Circle_Reg_No"], r.to_dict(), theme=card_theme)
+                        for _, r in view_id.head(20).iterrows()
+                    )
+                    st.download_button(
+                        f"📦 Download Batch QR ID Cards ({min(20, len(view_id))} Students)",
+                        batch_html.encode("utf-8"),
+                        "batch_qr_id_cards.html",
+                        "text/html",
+                        use_container_width=True
+                    )
+            with id_right:
+                if id_card_html:
+                    components.html(id_card_html, height=370, scrolling=False)
+
+        # TAB 3: A4 FORM (Split-Screen: Controls Left | Live A4 Form Preview Right)
+        with tab_a4:
+            a4_left, a4_right = st.columns([1.15, 2.05], gap="large")
+            with a4_left:
+                view_a4 = _render_enr_filters(df_enr, "a4", stacked=True)
+                if view_a4.empty:
+                    st.warning("தேடிய பெயர் / தேதிக்குப் பொருந்தும் மாணவர் இல்லை.")
+                    sel_reg_a4, form_html = None, None
+                else:
+                    st.caption(f"Matched **{len(view_a4)}** student(s)")
+                    lbl_map_a4 = _student_label_map(view_a4)
+                    sel_reg_a4 = st.selectbox(
+                        "Select Student",
+                        options=list(lbl_map_a4.keys()),
+                        format_func=lambda k: lbl_map_a4[k],
+                        key="enr_sel_reg_a4_tab"
+                    )
+                    sel_row_a4 = view_a4[view_a4["Study_Circle_Reg_No"] == sel_reg_a4].iloc[0].to_dict()
+                    form_html = build_printable_enrollment_form_html(form_heading, sel_reg_a4, sel_row_a4)
+                    st.download_button(
+                        f"📥 Download Printable A4 Form ({sel_reg_a4})",
+                        form_html.encode("utf-8"),
+                        f"{sel_reg_a4}_enrollment_form.html",
+                        "text/html",
+                        type="primary",
+                        use_container_width=True
+                    )
+                    st.caption("💡 பதிவிறக்கிய HTML கோப்பை Chrome-ல் திறந்து **Ctrl + P** அழுத்தி A4 Print எடுக்கலாம்.")
+            with a4_right:
+                if form_html:
+                    components.html(form_html, height=760, scrolling=True)
 
 # ==========================================================
 # MODULE B: TEST / OMR EVALUATION (Manual Test + Invalid Marks)
 # ==========================================================
 elif st.session_state.app_page == "test":
-    nav_l, nav_r = st.columns([1.2, 4.8])
-    if nav_l.button("⬅️ Back to Home", key="test_back_home", use_container_width=True):
-        st.session_state.app_page = "home"
-        st.rerun()
-    nav_r.markdown("<h3 style='margin:4px 0 0 0;color:#3b0764;'>🧪 Test (OMR Evaluation)</h3>", unsafe_allow_html=True)
+    render_top_nav_bar("🧪 Test (OMR Evaluation)", "test")
 
     tests_list = load_tests_index()
     test_ids = [t["id"] for t in tests_list]
@@ -1635,12 +1732,17 @@ elif st.session_state.app_page == "test":
     if "test_selector" not in st.session_state or st.session_state.test_selector not in select_options:
         st.session_state.test_selector = "__none__"
 
+    prev_tid = st.session_state.get("_last_active_tid", "__none__")
     active_test_id = st.selectbox(
         "Active Test தேர்ந்தெடுக்கவும்",
         options=select_options,
         format_func=lambda tid: "-- Select a Test --" if tid == "__none__" else (f"{id_to_name[tid]} ({id_to_date[tid]})" if id_to_date[tid] else id_to_name[tid]),
         key="test_selector"
     )
+    if active_test_id != prev_tid:
+        if prev_tid != "__none__" or active_test_id != "__none__":
+            st.session_state.nav_history.append({"app_page": "test", "test_selector": prev_tid, "current_tab": st.session_state.get("current_tab", "hd_cam")})
+        st.session_state._last_active_tid = active_test_id
 
     if active_test_id == "__none__":
         st.info("மேலே உள்ள Dropdown-ல் ஒரு Test-ஐத் தேர்ந்தெடுக்கவும் அல்லது கீழே புதிய Test-ஐ உருவாக்கவும்.")
@@ -1651,6 +1753,7 @@ elif st.session_state.app_page == "test":
             new_t_date = nt_c2.date_input("Date of Examination", value=datetime.now().date(), format="DD/MM/YYYY", key="empty_new_t_date")
             if st.button("➕ Create New Test", type="primary", use_container_width=True, key="empty_create_t_btn"):
                 if new_t_name.strip():
+                    push_nav_snapshot()
                     st.session_state.pending_test_id = create_new_test(new_t_name, exam_date=new_t_date.strftime("%d-%m-%Y"))
                     st.rerun()
                 else:
@@ -1692,6 +1795,7 @@ elif st.session_state.app_page == "test":
                     new_t_date = st.date_input("Date of Examination", value=datetime.now().date(), format="DD/MM/YYYY", key="new_test_exam_date_input")
                     if st.button("➕ Create New Test", type="primary", use_container_width=True):
                         if new_t_name.strip():
+                            push_nav_snapshot()
                             st.session_state.pending_test_id = create_new_test(new_t_name, exam_date=new_t_date.strftime("%d-%m-%Y"))
                             st.rerun()
                         else:
@@ -1771,7 +1875,9 @@ elif st.session_state.app_page == "test":
         if "current_tab" not in st.session_state or st.session_state.current_tab not in NAV_OPTIONS:
             st.session_state.current_tab = "hd_cam"
         picked_tab = st.radio("Navigation", options=NAV_OPTIONS, index=NAV_OPTIONS.index(st.session_state.current_tab), format_func=lambda k: {"hd_cam": "📸 HD Camera", "gallery": "📁 Gallery / PDF Upload", "saved": f"📂 Saved Scans ({len(saved_records)})", "gen": "🖨️ Generate Custom OMR"}[k], horizontal=True, label_visibility="collapsed", key="nav_radio_widget")
-        st.session_state.current_tab = picked_tab
+        if picked_tab != st.session_state.current_tab:
+            push_nav_snapshot()
+            st.session_state.current_tab = picked_tab
         active_nav = st.session_state.current_tab
         st.divider()
 
