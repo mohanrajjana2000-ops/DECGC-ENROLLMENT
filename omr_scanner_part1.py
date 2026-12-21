@@ -51,10 +51,10 @@ button[kind="header"] {
 /* Minimal Top Title Banner (Just StudyDesk) */
 .sd-top-hero {
     background: linear-gradient(125deg, #3b0764 0%, #7e22ce 52%, #db2777 100%);
-    padding: 28px 24px;
+    padding: 26px 24px;
     border-radius: 20px;
     text-align: center;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
     box-shadow: 0 14px 34px rgba(126, 34, 206, 0.20);
 }
 .sd-top-title {
@@ -91,8 +91,8 @@ button[kind="header"] {
 /* Crisp White KPI Cards */
 .ad-card {
     background: #ffffff;
-    border: 1px solid #f3e8ff;
-    border-left: 4px solid #9333ea;
+    border: 1.5px solid #f3e8ff;
+    border-left: 5px solid #9333ea;
     border-radius: 16px;
     padding: 16px 18px;
     box-shadow: 0 6px 20px rgba(126, 34, 206, 0.06);
@@ -100,11 +100,17 @@ button[kind="header"] {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+    margin-bottom: 8px;
+}
+.ad-card.active-card {
+    border-color: #c084fc;
+    box-shadow: 0 10px 26px rgba(126, 34, 206, 0.14);
 }
 .ad-card.coral { border-left-color: #db2777; }
+.ad-card.coral.active-card { border-color: #f472b6; box-shadow: 0 10px 26px rgba(219, 39, 119, 0.14); }
 .ad-card.amber { border-left-color: #f59e0b; }
 .ad-card-lbl { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.7px; }
-.ad-card-val { font-size: 28px; font-weight: 800; color: #3b0764; margin-top: 3px; }
+.ad-card-val { font-size: 26px; font-weight: 800; color: #3b0764; margin-top: 3px; }
 .ad-card-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
 
 /* Segmented Pill Navigation */
@@ -919,18 +925,18 @@ def get_active_layout(test_dir):
     return default_layout
 
 # ==========================================================
-# Multi-Test, Candidates & History Storage
+# Multi-Test, Candidates & History Storage (No Auto Mock Test 1)
 # ==========================================================
 def load_tests_index():
     if os.path.exists(TESTS_INDEX_FILE):
         try:
-            with open(TESTS_INDEX_FILE, "r", encoding="utf-8") as f: tests = json.load(f)
-            if tests: return tests
-        except Exception: pass
-    default_test = [{"id": "exam_test_1", "name": "Mock Test 1", "exam_date": ""}]
-    with open(TESTS_INDEX_FILE, "w", encoding="utf-8") as f: json.dump(default_test, f, indent=2, ensure_ascii=False)
-    os.makedirs(os.path.join(TESTS_ROOT, "exam_test_1"), exist_ok=True)
-    return default_test
+            with open(TESTS_INDEX_FILE, "r", encoding="utf-8") as f:
+                tests = json.load(f)
+            if isinstance(tests, list):
+                return tests
+        except Exception:
+            pass
+    return []
 
 def save_tests_index(tests, sync_cloud=True):
     with open(TESTS_INDEX_FILE, "w", encoding="utf-8") as f: json.dump(tests, f, indent=2, ensure_ascii=False)
@@ -956,11 +962,8 @@ def update_test_exam_date(test_id, new_exam_date):
 def delete_test(test_id):
     remaining = [t for t in load_tests_index() if t["id"] != test_id]
     shutil.rmtree(os.path.join(TESTS_ROOT, test_id), ignore_errors=True)
-    if not remaining:
-        remaining = [{"id": "exam_test_1", "name": "Mock Test 1", "exam_date": ""}]
-        os.makedirs(os.path.join(TESTS_ROOT, "exam_test_1"), exist_ok=True)
     save_tests_index(remaining)
-    return remaining[0]["id"]
+    return remaining[0]["id"] if remaining else "__none__"
 
 def get_test_paths(test_id):
     d = os.path.join(TESTS_ROOT, test_id)
@@ -1404,7 +1407,8 @@ def format_duplicate_alert_text(dup_info, new_marks):
         return f"⚠️ **ஒரே Mobile Number எச்சரிக்கை ({dup_info['mobile']})!** இதே எண்ணில் **{dup_info['name']}** ({dup_info['prev_time']}, மதிப்பெண்: **{dup_info['prev_marks']}**) ஏற்கனவே உள்ளார். இது **புதிய தனிப் பதிவாக** சேமிக்கப்பட்டுள்ளது."
     return f"⚠️ **Duplicate Photo எச்சரிக்கை!** இதே OMR படம் (**Mobile:** {dup_info.get('mobile','-')} | **பெயர்:** {dup_info['name']}) ஏற்கனவே **{dup_info['prev_time']}** அன்று ஸ்கேன் செய்யப்பட்டுள்ளது ({dup_info['prev_marks']} → **{new_marks}**)."
 
-SPARKLINE_SVG = '<svg width="88" height="36" viewBox="0 0 88 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 30 L18 22 L34 25 L52 12 L68 16 L86 4" stroke="#9333ea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 30 L18 22 L34 25 L52 12 L68 16 L86 4 L86 35 L2 35 Z" fill="url(#g)" opacity="0.22"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#db2777"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs></svg>'
+SPARKLINE_SVG = '<svg width="80" height="34" viewBox="0 0 88 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 30 L18 22 L34 25 L52 12 L68 16 L86 4" stroke="#9333ea" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 30 L18 22 L34 25 L52 12 L68 16 L86 4 L86 35 L2 35 Z" fill="url(#g)" opacity="0.22"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#db2777"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs></svg>'
+QR_ICON_SVG = '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#db2777" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="#db2777" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="#db2777" stroke-width="2"/><path d="M14 14H17V17H14V14ZM18 18H21V21H18V18ZM14 19H16V21H14V19ZM19 14H21V16H19V14Z" fill="#7e22ce"/></svg>'
 
 # ==========================================================
 # Top Header (ONLY "StudyDesk") + Page Router
@@ -1434,7 +1438,7 @@ if st.session_state.app_page == "home":
     st.markdown('</div>', unsafe_allow_html=True)
 
 # ==========================================================
-# MODULE A: ENROLLMENT (All Settings & Features Inside)
+# MODULE A: ENROLLMENT (Top 2 Boxes: Enrolled Students + QR & Pre-filled Form)
 # ==========================================================
 elif st.session_state.app_page == "enrollment":
     nav_l, nav_r = st.columns([1.2, 4.8])
@@ -1447,6 +1451,7 @@ elif st.session_state.app_page == "enrollment":
     st.session_state.setdefault("enr_reg_prefix", "CBD2027")
     st.session_state.setdefault("enr_start_num", 1)
     st.session_state.setdefault("enr_form_heading", "DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, COIMBATORE")
+    st.session_state.setdefault("enr_subview", "list")
 
     # Auto-Sync on wake-up
     if _enr_url and st.session_state.enrolled_df.empty and not st.session_state.get("enr_auto_synced"):
@@ -1457,11 +1462,12 @@ elif st.session_state.app_page == "enrollment":
                 st.toast(f"📋 {auto_msg}")
         st.session_state["enr_auto_synced"] = True
 
+    # 1. Enrollment Settings (Top — stays as is)
     with st.expander("⚙️ Enrollment Settings, Google Form Sync & CSV Upload", expanded=st.session_state.enrolled_df.empty):
         sc1, sc2, sc3 = st.columns([1.2, 0.8, 2.4])
-        reg_prefix = sc1.text_input("Registration Prefix", key="enr_reg_prefix")
-        start_num = sc2.number_input("Start Number", min_value=1, step=1, key="enr_start_num")
-        form_heading = sc3.text_input("Printable Form Heading", key="enr_form_heading")
+        sc1.text_input("Registration Prefix", key="enr_reg_prefix")
+        sc2.number_input("Start Number", min_value=1, step=1, key="enr_start_num")
+        sc3.text_input("Printable Form Heading", key="enr_form_heading")
 
         ac1, ac2 = st.columns([1.5, 2.5])
         with ac1:
@@ -1485,20 +1491,48 @@ elif st.session_state.app_page == "enrollment":
 
     df_enr = st.session_state.enrolled_df.copy()
     total_enrolled = len(df_enr)
+    if total_enrolled > 0 and "Study_Circle_Reg_No" not in df_enr.columns:
+        df_enr.insert(0, "Study_Circle_Reg_No", [f"{reg_prefix}{int(start_num) + i:04d}" for i in range(total_enrolled)])
+
+    # 2. Two Top Boxes Side-by-Side: [Total Enrolled Students] & [QR Code & Pre-filled Form]
+    box_l, box_r = st.columns(2, gap="medium")
+    is_list_view = (st.session_state.enr_subview == "list")
+
+    with box_l:
+        cls_l = "ad-card active-card" if is_list_view else "ad-card"
+        st.markdown(
+            f"<div class='{cls_l}'><div><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div>"
+            f"<div class='ad-card-val'>{total_enrolled}</div>"
+            f"<div class='ad-card-sub'>Student List, Date Filter &amp; CSV Export</div></div>{SPARKLINE_SVG}</div>",
+            unsafe_allow_html=True
+        )
+        if st.button("📋 View Enrolled Students", type=("primary" if is_list_view else "secondary"), use_container_width=True, key="btn_subview_list"):
+            st.session_state.enr_subview = "list"
+            st.rerun()
+
+    with box_r:
+        cls_r = "ad-card coral active-card" if not is_list_view else "ad-card coral"
+        st.markdown(
+            f"<div class='{cls_r}'><div><div class='ad-card-lbl'>QR CODE &amp; PRE-FILLED FORM</div>"
+            f"<div class='ad-card-val' style='font-size:22px;'>ID Card &amp; A4 Form</div>"
+            f"<div class='ad-card-sub'>QR ID Card, Printable A4 &amp; Batch Print</div></div>{QR_ICON_SVG}</div>",
+            unsafe_allow_html=True
+        )
+        if st.button("🪪 Open QR Code & Pre-filled Form", type=("primary" if not is_list_view else "secondary"), use_container_width=True, key="btn_subview_cards"):
+            st.session_state.enr_subview = "cards"
+            st.rerun()
+
+    st.divider()
 
     if total_enrolled == 0:
-        st.markdown(f"<div class='ad-card'><div><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>0</div><div class='ad-card-sub'>Auto-Synced from Google Form</div></div>{SPARKLINE_SVG}</div>", unsafe_allow_html=True)
-        st.write("")
         st.info("மேலே உள்ள **Sync Now from Google Form** பட்டனை அழுத்தவும் அல்லது CSV கோப்பை Upload செய்யவும்.")
     else:
-        if "Study_Circle_Reg_No" not in df_enr.columns:
-            df_enr.insert(0, "Study_Circle_Reg_No", [f"{reg_prefix}{int(start_num) + i:04d}" for i in range(total_enrolled)])
-
+        # Shared Date Filter + Search for both views
         date_col_name, parsed_dates = _detect_enrollment_date_series(df_enr)
         view_enr = df_enr.copy()
 
-        top_c1, top_c2 = st.columns([1.25, 1.95])
-        with top_c2:
+        flt_c1, flt_c2 = st.columns([1.4, 2.0])
+        with flt_c1:
             if date_col_name is not None:
                 valid_dates = sorted(d for d in parsed_dates.dropna().unique())
                 df_mode = st.selectbox("📅 Date Filter", ["All Dates", "Specific Date", "Date Range"], key="enr_date_filter_mode")
@@ -1512,52 +1546,58 @@ elif st.session_state.app_page == "enrollment":
                     view_enr = view_enr[(parsed_dates >= d_from) & (parsed_dates <= d_to)]
             else:
                 st.caption("📅 Date Filter: Timestamp / Date column காணப்படவில்லை.")
+        with flt_c2:
+            search_q = st.text_input("🔎 Search Student (Name / Reg No / Mobile)", placeholder="Type to filter enrolled candidates...", key="enr_search_box")
+            if search_q.strip():
+                q_low = search_q.strip().lower()
+                view_enr = view_enr[view_enr.apply(lambda r: q_low in " ".join(r.astype(str)).lower(), axis=1)]
 
-        search_q = st.text_input("🔎 Search Student (Name / Reg No / Mobile)", placeholder="Type to filter enrolled candidates...", key="enr_search_box")
-        if search_q.strip():
-            q_low = search_q.strip().lower()
-            view_enr = view_enr[view_enr.apply(lambda r: q_low in " ".join(r.astype(str)).lower(), axis=1)]
+        # SUB-VIEW 1: TOTAL ENROLLED STUDENTS LIST
+        if st.session_state.enr_subview == "list":
+            st.caption(f"Showing **{len(view_enr)}** of **{total_enrolled}** enrolled students")
+            st.dataframe(view_enr, use_container_width=True, height=340)
+            dl_e1, dl_e2 = st.columns(2)
+            dl_e1.download_button("📥 Download Filtered List (CSV)", view_enr.to_csv(index=False).encode("utf-8"), f"enrolled_students_{datetime.now().strftime('%Y%m%d')}.csv", "text/csv", use_container_width=True)
+            if dl_e2.button("➡️ Send List to Active Test OMR Candidates", use_container_width=True):
+                avail_tests = load_tests_index()
+                target_tid = st.session_state.get("test_selector", "")
+                if not target_tid or target_tid == "__none__":
+                    target_tid = avail_tests[0]["id"] if avail_tests else ""
+                if not target_tid:
+                    st.warning("முதலில் **Test** பகுதியில் ஒரு புதிய Test-ஐ உருவாக்கவும்.")
+                else:
+                    _, _, _, target_cand_csv, _ = get_test_paths(target_tid)
+                    view_enr.to_csv(target_cand_csv, index=False)
+                    st.success("மாணவர் பட்டியல் Active Test-ன் OMR Candidates-ஆக இணைக்கப்பட்டது!")
 
-        with top_c1:
-            sub_txt = f"Showing {len(view_enr)} of {total_enrolled} students" if len(view_enr) != total_enrolled else "Auto-Synced from Google Form"
-            st.markdown(f"<div class='ad-card'><div><div class='ad-card-lbl'>TOTAL ENROLLED STUDENTS</div><div class='ad-card-val'>{total_enrolled}</div><div class='ad-card-sub'>{sub_txt}</div></div>{SPARKLINE_SVG}</div>", unsafe_allow_html=True)
-
-        st.dataframe(view_enr, use_container_width=True, height=250)
-        dl_e1, dl_e2 = st.columns(2)
-        dl_e1.download_button("📥 Download Filtered List (CSV)", view_enr.to_csv(index=False).encode("utf-8"), f"enrolled_students_{datetime.now().strftime('%Y%m%d')}.csv", "text/csv", use_container_width=True)
-        if dl_e2.button("➡️ Send List to Active Test OMR Candidates", use_container_width=True):
-            target_tid = st.session_state.get("test_selector", load_tests_index()[0]["id"])
-            _, _, _, target_cand_csv, _ = get_test_paths(target_tid)
-            view_enr.to_csv(target_cand_csv, index=False)
-            st.success("மாணவர் பட்டியல் Active Test-ன் OMR Candidates-ஆக இணைக்கப்பட்டது!")
-
-        st.divider()
-        if view_enr.empty:
-            st.warning("தேடிய / தேர்ந்தெடுத்த தேதிக்குப் பொருந்தும் மாணவர் இல்லை.")
+        # SUB-VIEW 2: QR CODE & PRE-FILLED FORM (DIRECTLY ON TOP)
         else:
-            c_sel, c_theme = st.columns([2.2, 1])
-            sel_reg = c_sel.selectbox("Select Student Registration Number", view_enr["Study_Circle_Reg_No"].tolist(), key="enr_sel_reg_box")
-            theme_labels = {"sunset_plum": "Sunset Violet & Coral", "royal_indigo": "Royal Indigo", "emerald_pro": "Emerald Pro", "ocean_sky": "Ocean Sky"}
-            card_theme = c_theme.selectbox("ID Card Theme", list(theme_labels.keys()), format_func=lambda k: theme_labels[k], key="enr_card_theme")
-            sel_row = view_enr[view_enr["Study_Circle_Reg_No"] == sel_reg].iloc[0].to_dict()
-            id_card_html = build_trendy_id_card_html(form_heading, sel_reg, sel_row, theme=card_theme)
-            form_html = build_printable_enrollment_form_html(form_heading, sel_reg, sel_row)
+            if view_enr.empty:
+                st.warning("தேடிய / தேர்ந்தெடுத்த தேதிக்குப் பொருந்தும் மாணவர் இல்லை.")
+            else:
+                c_sel, c_theme = st.columns([2.2, 1])
+                sel_reg = c_sel.selectbox("Select Student Registration Number", view_enr["Study_Circle_Reg_No"].tolist(), key="enr_sel_reg_box")
+                theme_labels = {"sunset_plum": "Sunset Violet & Coral", "royal_indigo": "Royal Indigo", "emerald_pro": "Emerald Pro", "ocean_sky": "Ocean Sky"}
+                card_theme = c_theme.selectbox("ID Card Theme", list(theme_labels.keys()), format_func=lambda k: theme_labels[k], key="enr_card_theme")
+                sel_row = view_enr[view_enr["Study_Circle_Reg_No"] == sel_reg].iloc[0].to_dict()
+                id_card_html = build_trendy_id_card_html(form_heading, sel_reg, sel_row, theme=card_theme)
+                form_html = build_printable_enrollment_form_html(form_heading, sel_reg, sel_row)
 
-            id_tab, form_tab, batch_tab = st.tabs(["🪪 QR ID Card", "🖨️ Printable A4 Form", "📦 Batch QR ID Cards"])
-            with id_tab:
-                components.html(id_card_html, height=350, scrolling=False)
-                st.download_button(f"📥 Download QR ID Card ({sel_reg} - HTML)", id_card_html.encode("utf-8"), f"{sel_reg}_QR_ID_Card.html", "text/html", type="primary")
-            with form_tab:
-                st.download_button(f"📥 Download Printable A4 Form ({sel_reg} - HTML)", form_html.encode("utf-8"), f"{sel_reg}_enrollment_form.html", "text/html", type="primary")
-                with st.expander("👁️ Preview Printable A4 Form", expanded=True):
-                    components.html(form_html, height=740, scrolling=True)
-            with batch_tab:
-                batch_html = "".join(build_trendy_id_card_html(form_heading, r["Study_Circle_Reg_No"], r.to_dict(), theme=card_theme) for _, r in view_enr.head(20).iterrows())
-                st.caption(f"Showing first {min(20, len(view_enr))} filtered QR ID cards for quick A4 printing.")
-                st.download_button("📥 Download Batch QR ID Cards (HTML)", batch_html.encode("utf-8"), "batch_qr_id_cards.html", "text/html", type="primary")
+                id_tab, form_tab, batch_tab = st.tabs(["🪪 QR ID Card", "🖨️ Printable A4 Form", "📦 Batch QR ID Cards"])
+                with id_tab:
+                    components.html(id_card_html, height=350, scrolling=False)
+                    st.download_button(f"📥 Download QR ID Card ({sel_reg} - HTML)", id_card_html.encode("utf-8"), f"{sel_reg}_QR_ID_Card.html", "text/html", type="primary")
+                with form_tab:
+                    st.download_button(f"📥 Download Printable A4 Form ({sel_reg} - HTML)", form_html.encode("utf-8"), f"{sel_reg}_enrollment_form.html", "text/html", type="primary")
+                    with st.expander("👁️ Preview Printable A4 Form", expanded=True):
+                        components.html(form_html, height=740, scrolling=True)
+                with batch_tab:
+                    batch_html = "".join(build_trendy_id_card_html(form_heading, r["Study_Circle_Reg_No"], r.to_dict(), theme=card_theme) for _, r in view_enr.head(20).iterrows())
+                    st.caption(f"Showing first {min(20, len(view_enr))} filtered QR ID cards for quick A4 printing.")
+                    st.download_button("📥 Download Batch QR ID Cards (HTML)", batch_html.encode("utf-8"), "batch_qr_id_cards.html", "text/html", type="primary")
 
 # ==========================================================
-# MODULE B: TEST / OMR EVALUATION (All Settings Inside)
+# MODULE B: TEST / OMR EVALUATION (Manual Test Selection)
 # ==========================================================
 elif st.session_state.app_page == "test":
     nav_l, nav_r = st.columns([1.2, 4.8])
@@ -1570,409 +1610,423 @@ elif st.session_state.app_page == "test":
     test_ids = [t["id"] for t in tests_list]
     id_to_name = {t["id"]: t["name"] for t in tests_list}
     id_to_date = {t["id"]: t.get("exam_date", "").strip() for t in tests_list}
-    if "pending_test_id" in st.session_state:
-        st.session_state.test_selector = st.session_state.pop("pending_test_id")
-    if "test_selector" not in st.session_state or st.session_state.test_selector not in test_ids:
-        st.session_state.test_selector = test_ids[0]
-
     wh_url, wh_fid, wh_err = get_gdrive_webhook_config()
 
-    # Inside-module Test Selector & Settings Expander (No Sidebar)
+    select_options = ["__none__"] + test_ids
+    if "pending_test_id" in st.session_state:
+        st.session_state.test_selector = st.session_state.pop("pending_test_id")
+    if "test_selector" not in st.session_state or st.session_state.test_selector not in select_options:
+        st.session_state.test_selector = "__none__"
+
     active_test_id = st.selectbox(
         "Active Test தேர்ந்தெடுக்கவும்",
-        options=test_ids,
-        format_func=lambda tid: f"{id_to_name[tid]} ({id_to_date[tid]})" if id_to_date[tid] else id_to_name[tid],
+        options=select_options,
+        format_func=lambda tid: "-- Select a Test --" if tid == "__none__" else (f"{id_to_name[tid]} ({id_to_date[tid]})" if id_to_date[tid] else id_to_name[tid]),
         key="test_selector"
     )
-    active_test_name, active_test_date = id_to_name[active_test_id], id_to_date[active_test_id]
-    TEST_DIR, HISTORY_FILE, SAVED_KEY_FILE, SAVED_CAND_CSV, TEST_LAYOUT_FILE = get_test_paths(active_test_id)
 
-    # Auto-Restore from Google Drive on wake-up
-    auto_restored_key = f"auto_restored_{active_test_id}"
-    if wh_url and wh_fid and not st.session_state.get(auto_restored_key):
-        if not load_history(HISTORY_FILE):
-            with st.spinner("Google Drive-லிருந்து பழைய OMR பதிவுகள் Auto-Restore ஆகின்றன..."):
-                ok_ar, msg_ar = restore_test_from_gdrive(active_test_id, HISTORY_FILE)
-                if ok_ar:
-                    st.toast(f"☁️ {msg_ar}")
-        st.session_state[auto_restored_key] = True
-
-    ACTIVE_LAYOUT = get_active_layout(TEST_DIR)
-    MAX_LAYOUT_Q = int(ACTIVE_LAYOUT.get("total_questions", len(ACTIVE_LAYOUT.get("questions", {})) or 200))
-
-    answer_key, key_hash = None, "nokey"
-    if os.path.exists(SAVED_KEY_FILE):
-        try:
-            with open(SAVED_KEY_FILE, "rb") as kf:
-                key_hash = hashlib.md5(kf.read()).hexdigest()[:8]
-            df_key = pd.read_csv(SAVED_KEY_FILE)
-            df_key.columns = [c.strip().lower() for c in df_key.columns]
-            answer_key = {int(row[df_key.columns[0]]): str(row[df_key.columns[1]]).strip().upper() for _, row in df_key.iterrows()}
-        except Exception:
-            answer_key = None
-
-    with st.expander("⚙️ Test Manager, Answer Key & Scanner Settings", expanded=(answer_key is None)):
-        set_t1, set_t2, set_t3 = st.tabs(["📋 Test Manager", "🔑 Answer Key & Candidates", "🎛️ Scanner & Drive"])
-        with set_t1:
-            tc_a, tc_b = st.columns(2)
-            with tc_a:
-                new_t_name = st.text_input("புதிய Test பெயர்", placeholder="எ.கா: Mock Test 1")
-                new_t_date = st.date_input("Date of Examination", value=datetime.now().date(), format="DD/MM/YYYY", key="new_test_exam_date_input")
-                if st.button("➕ Create New Test", type="primary", use_container_width=True):
-                    if new_t_name.strip():
-                        st.session_state.pending_test_id = create_new_test(new_t_name, exam_date=new_t_date.strftime("%d-%m-%Y"))
-                        st.rerun()
-                    else:
-                        st.warning("Test பெயரை டைப் செய்யவும்.")
-            with tc_b:
-                try:
-                    default_edit_dt = datetime.strptime(active_test_date, "%d-%m-%Y").date() if active_test_date else datetime.now().date()
-                except Exception:
-                    default_edit_dt = datetime.now().date()
-                edit_t_date = st.date_input("Update Exam Date", value=default_edit_dt, format="DD/MM/YYYY", key=f"edit_exam_date_{active_test_id}")
-                if st.button("📅 Update Exam Date", use_container_width=True, key=f"btn_upd_date_{active_test_id}"):
-                    update_test_exam_date(active_test_id, edit_t_date.strftime("%d-%m-%Y"))
-                    st.toast("தேர்வுத் தேதி புதுப்பிக்கப்பட்டது!")
+    if active_test_id == "__none__":
+        st.info("மேலே உள்ள Dropdown-ல் ஒரு Test-ஐத் தேர்ந்தெடுக்கவும் அல்லது கீழே புதிய Test-ஐ உருவாக்கவும்.")
+        with st.container(border=True):
+            st.markdown("#### ➕ புதிய Test உருவாக்க")
+            nt_c1, nt_c2 = st.columns([2, 1])
+            new_t_name = nt_c1.text_input("புதிய Test பெயர்", placeholder="எ.கா: State Level Mock Test 1", key="empty_new_t_name")
+            new_t_date = nt_c2.date_input("Date of Examination", value=datetime.now().date(), format="DD/MM/YYYY", key="empty_new_t_date")
+            if st.button("➕ Create New Test", type="primary", use_container_width=True, key="empty_create_t_btn"):
+                if new_t_name.strip():
+                    st.session_state.pending_test_id = create_new_test(new_t_name, exam_date=new_t_date.strftime("%d-%m-%Y"))
                     st.rerun()
-                if len(tests_list) > 1:
+                else:
+                    st.warning("Test பெயரை டைப் செய்யவும்.")
+    else:
+        active_test_name, active_test_date = id_to_name[active_test_id], id_to_date[active_test_id]
+        TEST_DIR, HISTORY_FILE, SAVED_KEY_FILE, SAVED_CAND_CSV, TEST_LAYOUT_FILE = get_test_paths(active_test_id)
+
+        # Auto-Restore from Google Drive on wake-up
+        auto_restored_key = f"auto_restored_{active_test_id}"
+        if wh_url and wh_fid and not st.session_state.get(auto_restored_key):
+            if not load_history(HISTORY_FILE):
+                with st.spinner("Google Drive-லிருந்து பழைய OMR பதிவுகள் Auto-Restore ஆகின்றன..."):
+                    ok_ar, msg_ar = restore_test_from_gdrive(active_test_id, HISTORY_FILE)
+                    if ok_ar:
+                        st.toast(f"☁️ {msg_ar}")
+            st.session_state[auto_restored_key] = True
+
+        ACTIVE_LAYOUT = get_active_layout(TEST_DIR)
+        MAX_LAYOUT_Q = int(ACTIVE_LAYOUT.get("total_questions", len(ACTIVE_LAYOUT.get("questions", {})) or 200))
+
+        answer_key, key_hash = None, "nokey"
+        if os.path.exists(SAVED_KEY_FILE):
+            try:
+                with open(SAVED_KEY_FILE, "rb") as kf:
+                    key_hash = hashlib.md5(kf.read()).hexdigest()[:8]
+                df_key = pd.read_csv(SAVED_KEY_FILE)
+                df_key.columns = [c.strip().lower() for c in df_key.columns]
+                answer_key = {int(row[df_key.columns[0]]): str(row[df_key.columns[1]]).strip().upper() for _, row in df_key.iterrows()}
+            except Exception:
+                answer_key = None
+
+        with st.expander("⚙️ Test Manager, Answer Key & Scanner Settings", expanded=(answer_key is None)):
+            set_t1, set_t2, set_t3 = st.tabs(["📋 Test Manager", "🔑 Answer Key & Candidates", "🎛️ Scanner & Drive"])
+            with set_t1:
+                tc_a, tc_b = st.columns(2)
+                with tc_a:
+                    new_t_name = st.text_input("புதிய Test பெயர்", placeholder="எ.கா: Mock Test 2")
+                    new_t_date = st.date_input("Date of Examination", value=datetime.now().date(), format="DD/MM/YYYY", key="new_test_exam_date_input")
+                    if st.button("➕ Create New Test", type="primary", use_container_width=True):
+                        if new_t_name.strip():
+                            st.session_state.pending_test_id = create_new_test(new_t_name, exam_date=new_t_date.strftime("%d-%m-%Y"))
+                            st.rerun()
+                        else:
+                            st.warning("Test பெயரை டைப் செய்யவும்.")
+                with tc_b:
+                    try:
+                        default_edit_dt = datetime.strptime(active_test_date, "%d-%m-%Y").date() if active_test_date else datetime.now().date()
+                    except Exception:
+                        default_edit_dt = datetime.now().date()
+                    edit_t_date = st.date_input("Update Exam Date", value=default_edit_dt, format="DD/MM/YYYY", key=f"edit_exam_date_{active_test_id}")
+                    if st.button("📅 Update Exam Date", use_container_width=True, key=f"btn_upd_date_{active_test_id}"):
+                        update_test_exam_date(active_test_id, edit_t_date.strftime("%d-%m-%Y"))
+                        st.toast("தேர்வுத் தேதி புதுப்பிக்கப்பட்டது!")
+                        st.rerun()
                     if st.button(f"🗑️ Delete '{active_test_name}'", use_container_width=True):
                         st.session_state.pending_test_id = delete_test(active_test_id)
                         st.rerun()
 
-        with set_t2:
-            kc1, kc2 = st.columns(2)
-            with kc1:
-                uploaded_key = st.file_uploader(f"Upload CSV Key for '{active_test_name}'", type=["csv"], key=f"key_uploader_{active_test_id}")
-                if uploaded_key is not None:
-                    with open(SAVED_KEY_FILE, "wb") as kf:
-                        kf.write(uploaded_key.getvalue())
-                    st.success(f"'{active_test_name}' Answer Key சேமிக்கப்பட்டது!")
-                    st.rerun()
-                if answer_key:
-                    st.info(f"Active Key: {len(answer_key)} கேள்விகள் தயார்")
-                else:
-                    st.warning(f"'{active_test_name}'-க்கு Answer Key Upload செய்யவில்லை.")
-            with kc2:
-                uploaded_cands = st.file_uploader("Google Form Candidates CSV (Optional)", type=["csv"], key=f"cand_uploader_{active_test_id}")
-                if uploaded_cands is not None:
-                    with open(SAVED_CAND_CSV, "wb") as cf:
-                        cf.write(uploaded_cands.getvalue())
-                    st.success("Candidates பட்டியல் புதுப்பிக்கப்பட்டது!")
-
-        with set_t3:
-            sc_1, sc_2, sc_3 = st.columns(3)
-            default_q_count = min(MAX_LAYOUT_Q, max(answer_key.keys())) if answer_key else MAX_LAYOUT_Q
-            eval_q_count = int(sc_1.number_input(f"Questions (Max: {MAX_LAYOUT_Q})", min_value=1, max_value=MAX_LAYOUT_Q, value=int(default_q_count), step=1, key=f"eval_q_{active_test_id}_{MAX_LAYOUT_Q}_{key_hash}"))
-            marks_per_q = sc_2.number_input("Marks per Question", min_value=0.5, max_value=5.0, value=1.5, step=0.5, key=f"mpq_{active_test_id}")
-            sensitivity = sc_3.slider("Shading Sensitivity", 0.25, 0.75, 0.45, 0.05, key=f"sens_{active_test_id}")
-            mode_choice = st.radio("OMR Print Mode", ["Color Print (Pink/Magenta OMR)", "Black & White / Photocopy"], horizontal=True, key=f"pmode_{active_test_id}")
-            print_mode = "color" if "Color" in mode_choice else "bw"
-            if wh_url and wh_fid:
-                if st.button("⬇️ Restore Scans from Google Drive", use_container_width=True):
-                    with st.spinner("Google Drive-லிருந்து Restore ஆகிறது..."):
-                        ok_r, msg_r = restore_test_from_gdrive(active_test_id, HISTORY_FILE)
-                    if ok_r:
-                        st.success(msg_r); st.rerun()
+            with set_t2:
+                kc1, kc2 = st.columns(2)
+                with kc1:
+                    uploaded_key = st.file_uploader(f"Upload CSV Key for '{active_test_name}'", type=["csv"], key=f"key_uploader_{active_test_id}")
+                    if uploaded_key is not None:
+                        with open(SAVED_KEY_FILE, "wb") as kf:
+                            kf.write(uploaded_key.getvalue())
+                        st.success(f"'{active_test_name}' Answer Key சேமிக்கப்பட்டது!")
+                        st.rerun()
+                    if answer_key:
+                        st.info(f"Active Key: {len(answer_key)} கேள்விகள் தயார்")
                     else:
-                        st.warning(msg_r)
+                        st.warning(f"'{active_test_name}'-க்கு Answer Key Upload செய்யவில்லை.")
+                with kc2:
+                    uploaded_cands = st.file_uploader("Google Form Candidates CSV (Optional)", type=["csv"], key=f"cand_uploader_{active_test_id}")
+                    if uploaded_cands is not None:
+                        with open(SAVED_CAND_CSV, "wb") as cf:
+                            cf.write(uploaded_cands.getvalue())
+                        st.success("Candidates பட்டியல் புதுப்பிக்கப்பட்டது!")
 
-    candidates_lookup = build_candidates_lookup(ACTIVE_LAYOUT, SAVED_CAND_CSV)
-    settings_sig = f"{active_test_id}_{key_hash}_{MAX_LAYOUT_Q}_{eval_q_count}_{print_mode}_{sensitivity}_{marks_per_q}"
-    saved_records = load_history(HISTORY_FILE)
-    pending_count = sum(1 for r in saved_records if not r.get("Candidate Name", "").strip())
+            with set_t3:
+                sc_1, sc_2, sc_3 = st.columns(3)
+                default_q_count = min(MAX_LAYOUT_Q, max(answer_key.keys())) if answer_key else MAX_LAYOUT_Q
+                eval_q_count = int(sc_1.number_input(f"Questions (Max: {MAX_LAYOUT_Q})", min_value=1, max_value=MAX_LAYOUT_Q, value=int(default_q_count), step=1, key=f"eval_q_{active_test_id}_{MAX_LAYOUT_Q}_{key_hash}"))
+                marks_per_q = sc_2.number_input("Marks per Question", min_value=0.5, max_value=5.0, value=1.5, step=0.5, key=f"mpq_{active_test_id}")
+                sensitivity = sc_3.slider("Shading Sensitivity", 0.25, 0.75, 0.45, 0.05, key=f"sens_{active_test_id}")
+                mode_choice = st.radio("OMR Print Mode", ["Color Print (Pink/Magenta OMR)", "Black & White / Photocopy"], horizontal=True, key=f"pmode_{active_test_id}")
+                print_mode = "color" if "Color" in mode_choice else "bw"
+                if wh_url and wh_fid:
+                    if st.button("⬇️ Restore Scans from Google Drive", use_container_width=True):
+                        with st.spinner("Google Drive-லிருந்து Restore ஆகிறது..."):
+                            ok_r, msg_r = restore_test_from_gdrive(active_test_id, HISTORY_FILE)
+                        if ok_r:
+                            st.success(msg_r); st.rerun()
+                        else:
+                            st.warning(msg_r)
 
-    tc1, tc2, tc3 = st.columns(3)
-    tc1.markdown(f"<div class='ad-card'><div><div class='ad-card-lbl'>ACTIVE EXAM</div><div class='ad-card-val' style='font-size:20px;'>{_esc(active_test_name)}</div><div class='ad-card-sub'>{_esc(active_test_date or 'Date not set')} &bull; {eval_q_count}/{MAX_LAYOUT_Q} Qs</div></div></div>", unsafe_allow_html=True)
-    tc2.markdown(f"<div class='ad-card coral'><div><div class='ad-card-lbl'>TOTAL SCANNED SHEETS</div><div class='ad-card-val'>{len(saved_records)}</div><div class='ad-card-sub'>Evaluated &amp; Saved</div></div></div>", unsafe_allow_html=True)
-    tc3.markdown(f"<div class='ad-card amber'><div><div class='ad-card-lbl'>PENDING NAME ENTRY</div><div class='ad-card-val'>{pending_count}</div><div class='ad-card-sub'>Quick Inline Edit Ready</div></div></div>", unsafe_allow_html=True)
-    st.write("")
+        candidates_lookup = build_candidates_lookup(ACTIVE_LAYOUT, SAVED_CAND_CSV)
+        settings_sig = f"{active_test_id}_{key_hash}_{MAX_LAYOUT_Q}_{eval_q_count}_{print_mode}_{sensitivity}_{marks_per_q}"
+        saved_records = load_history(HISTORY_FILE)
+        pending_count = sum(1 for r in saved_records if not r.get("Candidate Name", "").strip())
 
-    NAV_OPTIONS = ["hd_cam", "gallery", "saved", "gen"]
-    if "current_tab" not in st.session_state or st.session_state.current_tab not in NAV_OPTIONS:
-        st.session_state.current_tab = "hd_cam"
-    picked_tab = st.radio("Navigation", options=NAV_OPTIONS, index=NAV_OPTIONS.index(st.session_state.current_tab), format_func=lambda k: {"hd_cam": "📸 HD Camera", "gallery": "📁 Gallery / PDF Upload", "saved": f"📂 Saved Scans ({len(saved_records)})", "gen": "🖨️ Generate Custom OMR"}[k], horizontal=True, label_visibility="collapsed", key="nav_radio_widget")
-    st.session_state.current_tab = picked_tab
-    active_nav = st.session_state.current_tab
-    st.divider()
+        tc1, tc2, tc3 = st.columns(3)
+        tc1.markdown(f"<div class='ad-card'><div><div class='ad-card-lbl'>ACTIVE EXAM</div><div class='ad-card-val' style='font-size:20px;'>{_esc(active_test_name)}</div><div class='ad-card-sub'>{_esc(active_test_date or 'Date not set')} &bull; {eval_q_count}/{MAX_LAYOUT_Q} Qs</div></div></div>", unsafe_allow_html=True)
+        tc2.markdown(f"<div class='ad-card coral'><div><div class='ad-card-lbl'>TOTAL SCANNED SHEETS</div><div class='ad-card-val'>{len(saved_records)}</div><div class='ad-card-sub'>Evaluated &amp; Saved</div></div></div>", unsafe_allow_html=True)
+        tc3.markdown(f"<div class='ad-card amber'><div><div class='ad-card-lbl'>PENDING NAME ENTRY</div><div class='ad-card-val'>{pending_count}</div><div class='ad-card-sub'>Quick Inline Edit Ready</div></div></div>", unsafe_allow_html=True)
+        st.write("")
 
-    def process_image_bytes(raw_bytes):
-        img = cv2.imdecode(np.frombuffer(raw_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
-        if img is None: return None, None
-        summary, annotated_img, name_strip_img, bc_data = evaluate_omr(img, answer_key, ACTIVE_LAYOUT, candidates_lookup, eval_q_count, print_mode, sensitivity, marks_per_q)
-        if summary is None: return None, None
-        reg_no, cand_name = bc_data.get("reg_no", "").strip(), bc_data.get("name", "").strip()
-        img_hash = hashlib.md5(raw_bytes).hexdigest()[:12]
-        return upsert_scan_record(TEST_DIR, HISTORY_FILE, f"{reg_no}_{img_hash}" if reg_no else img_hash, reg_no, cand_name, summary, annotated_img, name_strip_img, settings_sig, test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date)
+        NAV_OPTIONS = ["hd_cam", "gallery", "saved", "gen"]
+        if "current_tab" not in st.session_state or st.session_state.current_tab not in NAV_OPTIONS:
+            st.session_state.current_tab = "hd_cam"
+        picked_tab = st.radio("Navigation", options=NAV_OPTIONS, index=NAV_OPTIONS.index(st.session_state.current_tab), format_func=lambda k: {"hd_cam": "📸 HD Camera", "gallery": "📁 Gallery / PDF Upload", "saved": f"📂 Saved Scans ({len(saved_records)})", "gen": "🖨️ Generate Custom OMR"}[k], horizontal=True, label_visibility="collapsed", key="nav_radio_widget")
+        st.session_state.current_tab = picked_tab
+        active_nav = st.session_state.current_tab
+        st.divider()
 
-    def expand_uploaded_files_to_images(uploaded_files):
-        st.session_state.setdefault("pdf_pages_cache", {})
-        expanded_items, pdf_errors = [], []
-        for f_obj in uploaded_files:
-            fname, raw_b = f_obj.name, f_obj.getvalue()
-            if fname.lower().endswith(".pdf"):
-                if fitz is None:
-                    pdf_errors.append(f"**{fname}**: `pymupdf` தேவை."); continue
-                pdf_md5 = hashlib.md5(raw_b).hexdigest()
-                if pdf_md5 not in st.session_state.pdf_pages_cache:
-                    try:
-                        doc = fitz.open(stream=raw_b, filetype="pdf"); mat = fitz.Matrix(200.0 / 72.0, 200.0 / 72.0)
-                        st.session_state.pdf_pages_cache[pdf_md5] = [doc.load_page(i).get_pixmap(matrix=mat, alpha=False).tobytes("png") for i in range(len(doc))]
-                        doc.close()
-                    except Exception as err:
-                        pdf_errors.append(f"**{fname}**: PDF பிழை ({err})."); continue
-                pages = st.session_state.pdf_pages_cache.get(pdf_md5, [])
-                for p_idx, page_png in enumerate(pages, 1):
-                    expanded_items.append((f"{fname} (Page {p_idx}/{len(pages)})", page_png))
-            else:
-                expanded_items.append((fname, raw_b))
-        return expanded_items, pdf_errors
+        def process_image_bytes(raw_bytes):
+            img = cv2.imdecode(np.frombuffer(raw_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
+            if img is None: return None, None
+            summary, annotated_img, name_strip_img, bc_data = evaluate_omr(img, answer_key, ACTIVE_LAYOUT, candidates_lookup, eval_q_count, print_mode, sensitivity, marks_per_q)
+            if summary is None: return None, None
+            reg_no, cand_name = bc_data.get("reg_no", "").strip(), bc_data.get("name", "").strip()
+            img_hash = hashlib.md5(raw_bytes).hexdigest()[:12]
+            return upsert_scan_record(TEST_DIR, HISTORY_FILE, f"{reg_no}_{img_hash}" if reg_no else img_hash, reg_no, cand_name, summary, annotated_img, name_strip_img, settings_sig, test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date)
 
-    def render_inline_details_editor(rec, key_prefix, current_tab_lock):
-        col_img, col_form = st.columns([1.2, 2.8])
-        with col_img:
-            sp = os.path.join(TEST_DIR, rec.get("strip_file", ""))
-            if rec.get("strip_file") and os.path.exists(sp): st.image(sp, caption="Candidate Box", use_container_width=True)
-        with col_form:
-            reg_val = rec.get("Reg No", "").strip()
-            if reg_val: st.caption(f"✅ ID: **{reg_val}** (தேவைப்பட்டால் கீழே எடிட் செய்யலாம்)")
-            else: st.caption("⚠️ Barcode தெளிவாகப் படிக்கப்படவில்லை — கீழே Reg / Spot ID-ஐ உள்ளிடவும்.")
-            r1, r2 = st.columns([1.2, 2.8])
-            in_reg = r1.text_input("Reg / Spot ID", value=reg_val, key=f"{key_prefix}_reg_{active_test_id}_{rec['id']}")
-            in_name = r2.text_input("Candidate Name", value=rec.get("Candidate Name", ""), key=f"{key_prefix}_name_{active_test_id}_{rec['id']}")
-            f1, f2, f3, f4, f5 = st.columns([1.7, 1.7, 1.2, 1.1, 1.0])
-            in_mobile = f1.text_input("Mobile No", value=rec.get("Mobile No", ""), key=f"{key_prefix}_mob_{active_test_id}_{rec['id']}")
-            in_dob = f2.text_input("DOB (DD/MM/YYYY)", value=rec.get("Date of Birth", ""), key=f"{key_prefix}_dob_{active_test_id}_{rec['id']}")
-            cur_gen = rec.get("Gender", ""); gen_opts = GENDER_LIST if cur_gen in GENDER_LIST else [cur_gen] + GENDER_LIST
-            in_gender = f3.selectbox("Gender", options=gen_opts, index=gen_opts.index(cur_gen), key=f"{key_prefix}_gen_{active_test_id}_{rec['id']}")
-            cur_comm = rec.get("Community", ""); comm_opts = COMMUNITY_LIST if cur_comm in COMMUNITY_LIST else [cur_comm] + COMMUNITY_LIST
-            in_comm = f4.selectbox("Community", options=comm_opts, index=comm_opts.index(cur_comm), key=f"{key_prefix}_comm_{active_test_id}_{rec['id']}")
-            cur_pstm = rec.get("PSTM", ""); pstm_opts = PSTM_LIST if cur_pstm in PSTM_LIST else [cur_pstm] + PSTM_LIST
-            in_pstm = f5.selectbox("PSTM", options=pstm_opts, index=pstm_opts.index(cur_pstm), key=f"{key_prefix}_pstm_{active_test_id}_{rec['id']}")
-            if st.button("Save Candidate Details", type="primary", key=f"{key_prefix}_save_{active_test_id}_{rec['id']}", use_container_width=True):
-                st.session_state.current_tab = current_tab_lock
-                update_candidate_info(HISTORY_FILE, rec["id"], in_reg, in_name, in_mobile, in_dob, in_gender, in_comm, in_pstm, test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date)
-                st.toast(f"'{in_name.strip() or in_reg.strip()}' விவரங்கள் சேமிக்கப்பட்டன!"); st.rerun()
+        def expand_uploaded_files_to_images(uploaded_files):
+            st.session_state.setdefault("pdf_pages_cache", {})
+            expanded_items, pdf_errors = [], []
+            for f_obj in uploaded_files:
+                fname, raw_b = f_obj.name, f_obj.getvalue()
+                if fname.lower().endswith(".pdf"):
+                    if fitz is None:
+                        pdf_errors.append(f"**{fname}**: `pymupdf` தேவை."); continue
+                    pdf_md5 = hashlib.md5(raw_b).hexdigest()
+                    if pdf_md5 not in st.session_state.pdf_pages_cache:
+                        try:
+                            doc = fitz.open(stream=raw_b, filetype="pdf"); mat = fitz.Matrix(200.0 / 72.0, 200.0 / 72.0)
+                            st.session_state.pdf_pages_cache[pdf_md5] = [doc.load_page(i).get_pixmap(matrix=mat, alpha=False).tobytes("png") for i in range(len(doc))]
+                            doc.close()
+                        except Exception as err:
+                            pdf_errors.append(f"**{fname}**: PDF பிழை ({err})."); continue
+                    pages = st.session_state.pdf_pages_cache.get(pdf_md5, [])
+                    for p_idx, page_png in enumerate(pages, 1):
+                        expanded_items.append((f"{fname} (Page {p_idx}/{len(pages)})", page_png))
+                else:
+                    expanded_items.append((fname, raw_b))
+            return expanded_items, pdf_errors
 
-    def render_swipeable_result_carousel(records_list, state_key_prefix, current_tab_lock, ranked_sorted=None, extra_note="", allow_delete=False, dup_lookup=None):
-        total = len(records_list)
-        if total == 0: return
-        idx_key = f"{state_key_prefix}_idx_{active_test_id}"
-        st.session_state[idx_key] = max(0, min(total - 1, st.session_state.get(idx_key, 0)))
-        cur_idx = st.session_state[idx_key]
-        rec = records_list[cur_idx]
-        rec_q = int(rec.get("Total Questions") or eval_q_count)
-        nav_prev, nav_mid, nav_next = st.columns([1.1, 2.8, 1.1])
-        if nav_prev.button("⬅️ Previous", key=f"{state_key_prefix}_prev_{active_test_id}_{cur_idx}", disabled=(cur_idx <= 0), use_container_width=True):
-            st.session_state.current_tab = current_tab_lock; st.session_state[idx_key] = cur_idx - 1; st.rerun()
-        sel_idx = nav_mid.selectbox("Candidate Result Selector", options=list(range(total)), index=cur_idx, format_func=lambda i: f"{i+1}/{total} — {format_record_title(records_list[i])} ({records_list[i]['Total Marks']} Marks)", label_visibility="collapsed", key=f"{state_key_prefix}_jump_{active_test_id}_{cur_idx}")
-        if sel_idx != cur_idx:
-            st.session_state.current_tab = current_tab_lock; st.session_state[idx_key] = sel_idx; st.rerun()
-        if nav_next.button("Next ➡️", type="primary", key=f"{state_key_prefix}_next_{active_test_id}_{cur_idx}", disabled=(cur_idx >= total - 1), use_container_width=True):
-            st.session_state.current_tab = current_tab_lock; st.session_state[idx_key] = cur_idx + 1; st.rerun()
-
-        render_swipe_gesture_pad(cur_idx, total, f"{format_record_title(rec)}  |  Marks: {rec['Total Marks']} ({rec['Correct']}/{rec_q})")
-        with st.container(border=True):
-            if dup_lookup and dup_lookup.get(rec["id"]): st.warning(format_duplicate_alert_text(dup_lookup[rec["id"]], rec["Total Marks"]))
-            m1, m2, m3, m4, m5, m6 = st.columns(6)
-            m1.metric("Correct", f"{rec['Correct']}/{rec_q}"); m2.metric("Wrong", rec["Wrong"]); m3.metric("Double Shaded", rec["Double Shaded"]); m4.metric("Option E", rec["Option E"]); m5.metric("Unanswered", rec["Unanswered"]); m6.metric("Marks", rec["Total Marks"])
-            render_inline_details_editor(rec, f"{state_key_prefix}_card", current_tab_lock)
-            if ranked_sorted is not None:
-                cand_rank = next((i + 1 for i, r in enumerate(ranked_sorted) if r["id"] == rec["id"]), None)
-                render_single_persistent_whatsapp_button(active_test_id, rec, build_whatsapp_result_url(rec, active_test_name, exam_date=active_test_date, rank=cand_rank, total_q=rec_q, marks_per_q=marks_per_q, extra_note=extra_note))
-            if st.checkbox("Show Annotated OMR Sheet", value=True, key=f"{state_key_prefix}_show_img_{active_test_id}_{rec['id']}"):
-                img_path = os.path.join(TEST_DIR, rec.get("img_file", ""))
-                if os.path.exists(img_path): st.image(img_path, caption="Green: Correct | Red: Wrong | Orange: Double-Shaded | Blue: Actual Key | Grey: Option E", use_container_width=True)
-            if allow_delete:
-                safe_tf = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in active_test_name)
-                c_dl, c_del = st.columns(2)
-                ap = os.path.join(TEST_DIR, rec.get("audit_file", ""))
-                if os.path.exists(ap):
-                    with open(ap, "rb") as af:
-                        c_dl.download_button(f"Download {rec_q}-Q Audit CSV", af.read(), f"{safe_tf}_audit_{rec.get('Reg No', rec['id'])}.csv", "text/csv", key=f"{state_key_prefix}_dl_{active_test_id}_{rec['id']}", use_container_width=True)
-                if c_del.button("🗑️ Delete This Scan", key=f"{state_key_prefix}_del_{active_test_id}_{rec['id']}", use_container_width=True):
+        def render_inline_details_editor(rec, key_prefix, current_tab_lock):
+            col_img, col_form = st.columns([1.2, 2.8])
+            with col_img:
+                sp = os.path.join(TEST_DIR, rec.get("strip_file", ""))
+                if rec.get("strip_file") and os.path.exists(sp): st.image(sp, caption="Candidate Box", use_container_width=True)
+            with col_form:
+                reg_val = rec.get("Reg No", "").strip()
+                if reg_val: st.caption(f"✅ ID: **{reg_val}** (தேவைப்பட்டால் கீழே எடிட் செய்யலாம்)")
+                else: st.caption("⚠️ Barcode தெளிவாகப் படிக்கப்படவில்லை — கீழே Reg / Spot ID-ஐ உள்ளிடவும்.")
+                r1, r2 = st.columns([1.2, 2.8])
+                in_reg = r1.text_input("Reg / Spot ID", value=reg_val, key=f"{key_prefix}_reg_{active_test_id}_{rec['id']}")
+                in_name = r2.text_input("Candidate Name", value=rec.get("Candidate Name", ""), key=f"{key_prefix}_name_{active_test_id}_{rec['id']}")
+                f1, f2, f3, f4, f5 = st.columns([1.7, 1.7, 1.2, 1.1, 1.0])
+                in_mobile = f1.text_input("Mobile No", value=rec.get("Mobile No", ""), key=f"{key_prefix}_mob_{active_test_id}_{rec['id']}")
+                in_dob = f2.text_input("DOB (DD/MM/YYYY)", value=rec.get("Date of Birth", ""), key=f"{key_prefix}_dob_{active_test_id}_{rec['id']}")
+                cur_gen = rec.get("Gender", ""); gen_opts = GENDER_LIST if cur_gen in GENDER_LIST else [cur_gen] + GENDER_LIST
+                in_gender = f3.selectbox("Gender", options=gen_opts, index=gen_opts.index(cur_gen), key=f"{key_prefix}_gen_{active_test_id}_{rec['id']}")
+                cur_comm = rec.get("Community", ""); comm_opts = COMMUNITY_LIST if cur_comm in COMMUNITY_LIST else [cur_comm] + COMMUNITY_LIST
+                in_comm = f4.selectbox("Community", options=comm_opts, index=comm_opts.index(cur_comm), key=f"{key_prefix}_comm_{active_test_id}_{rec['id']}")
+                cur_pstm = rec.get("PSTM", ""); pstm_opts = PSTM_LIST if cur_pstm in PSTM_LIST else [cur_pstm] + PSTM_LIST
+                in_pstm = f5.selectbox("PSTM", options=pstm_opts, index=pstm_opts.index(cur_pstm), key=f"{key_prefix}_pstm_{active_test_id}_{rec['id']}")
+                if st.button("Save Candidate Details", type="primary", key=f"{key_prefix}_save_{active_test_id}_{rec['id']}", use_container_width=True):
                     st.session_state.current_tab = current_tab_lock
-                    delete_scan_record(TEST_DIR, HISTORY_FILE, rec["id"], test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date)
-                    st.toast("பதிவு நீக்கப்பட்டது!"); st.rerun()
+                    update_candidate_info(HISTORY_FILE, rec["id"], in_reg, in_name, in_mobile, in_dob, in_gender, in_comm, in_pstm, test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date)
+                    st.toast(f"'{in_name.strip() or in_reg.strip()}' விவரங்கள் சேமிக்கப்பட்டன!"); st.rerun()
 
-    def run_batch_scanner_pipeline(uploaded_files, cache_key_prefix, order_state_key, carousel_prefix, current_tab_lock):
-        st.session_state.setdefault("upload_scan_cache", {})
-        st.session_state.setdefault(order_state_key, [])
-        if not uploaded_files:
-            st.session_state[order_state_key] = []; return False
-        expanded_items, pdf_errors = expand_uploaded_files_to_images(uploaded_files)
-        for err_msg in pdf_errors: st.error(err_msg)
-        if not expanded_items: return False
-        failed_names, need_scan_files, batch_dup_lookup, batch_dup_summaries, newly_evaluated_ids = [], [], {}, [], []
-        for label_name, raw_b in expanded_items:
-            c_key = f"{cache_key_prefix}_{settings_sig}_{hashlib.md5(raw_b).hexdigest()}"
-            if c_key not in st.session_state.upload_scan_cache: need_scan_files.append((label_name, raw_b, c_key))
-        if need_scan_files:
-            prog, any_dup = st.progress(0, text="OMR தாள்கள் ஸ்கேன் செய்யப்படுகின்றன..."), False
-            for i_f, (label_name, raw_b, c_key) in enumerate(need_scan_files, 1):
-                rec_new, dup_info = process_image_bytes(raw_b)
-                if rec_new:
-                    st.session_state.upload_scan_cache[c_key] = {"id": rec_new["id"], "dup": dup_info}
-                    newly_evaluated_ids.append(rec_new["id"])
-                    if dup_info is not None: any_dup = True
-                else: st.session_state.upload_scan_cache[c_key] = None
-                prog.progress(i_f / len(need_scan_files), text=f"Scanned {i_f}/{len(need_scan_files)}: {label_name}")
-            prog.empty()
-            if any_dup: st.toast("⚠️ ஒரே Mobile Number / Duplicate Scan கண்டறியப்பட்டுள்ளது.", icon="⚠️")
+        def render_swipeable_result_carousel(records_list, state_key_prefix, current_tab_lock, ranked_sorted=None, extra_note="", allow_delete=False, dup_lookup=None):
+            total = len(records_list)
+            if total == 0: return
+            idx_key = f"{state_key_prefix}_idx_{active_test_id}"
+            st.session_state[idx_key] = max(0, min(total - 1, st.session_state.get(idx_key, 0)))
+            cur_idx = st.session_state[idx_key]
+            rec = records_list[cur_idx]
+            rec_q = int(rec.get("Total Questions") or eval_q_count)
+            nav_prev, nav_mid, nav_next = st.columns([1.1, 2.8, 1.1])
+            if nav_prev.button("⬅️ Previous", key=f"{state_key_prefix}_prev_{active_test_id}_{cur_idx}", disabled=(cur_idx <= 0), use_container_width=True):
+                st.session_state.current_tab = current_tab_lock; st.session_state[idx_key] = cur_idx - 1; st.rerun()
+            sel_idx = nav_mid.selectbox("Candidate Result Selector", options=list(range(total)), index=cur_idx, format_func=lambda i: f"{i+1}/{total} — {format_record_title(records_list[i])} ({records_list[i]['Total Marks']} Marks)", label_visibility="collapsed", key=f"{state_key_prefix}_jump_{active_test_id}_{cur_idx}")
+            if sel_idx != cur_idx:
+                st.session_state.current_tab = current_tab_lock; st.session_state[idx_key] = sel_idx; st.rerun()
+            if nav_next.button("Next ➡️", type="primary", key=f"{state_key_prefix}_next_{active_test_id}_{cur_idx}", disabled=(cur_idx >= total - 1), use_container_width=True):
+                st.session_state.current_tab = current_tab_lock; st.session_state[idx_key] = cur_idx + 1; st.rerun()
 
-        current_valid_ids = []
-        for label_name, raw_b in expanded_items:
-            ce = st.session_state.upload_scan_cache.get(f"{cache_key_prefix}_{settings_sig}_{hashlib.md5(raw_b).hexdigest()}")
-            if ce and ce.get("id"):
-                sid = ce["id"]
-                if sid not in current_valid_ids: current_valid_ids.append(sid)
-                if ce.get("dup"):
-                    d_inf = ce["dup"]; batch_dup_lookup[sid] = d_inf
-                    batch_dup_summaries.append(f"**Mobile: {d_inf['mobile']}** — {d_inf['name']} ({d_inf['prev_marks']} Marks)")
-            else: failed_names.append(label_name)
+            render_swipe_gesture_pad(cur_idx, total, f"{format_record_title(rec)}  |  Marks: {rec['Total Marks']} ({rec['Correct']}/{rec_q})")
+            with st.container(border=True):
+                if dup_lookup and dup_lookup.get(rec["id"]): st.warning(format_duplicate_alert_text(dup_lookup[rec["id"]], rec["Total Marks"]))
+                m1, m2, m3, m4, m5, m6 = st.columns(6)
+                m1.metric("Correct", f"{rec['Correct']}/{rec_q}"); m2.metric("Wrong", rec["Wrong"]); m3.metric("Double Shaded", rec["Double Shaded"]); m4.metric("Option E", rec["Option E"]); m5.metric("Unanswered", rec["Unanswered"]); m6.metric("Marks", rec["Total Marks"])
+                render_inline_details_editor(rec, f"{state_key_prefix}_card", current_tab_lock)
+                if ranked_sorted is not None:
+                    cand_rank = next((i + 1 for i, r in enumerate(ranked_sorted) if r["id"] == rec["id"]), None)
+                    render_single_persistent_whatsapp_button(active_test_id, rec, build_whatsapp_result_url(rec, active_test_name, exam_date=active_test_date, rank=cand_rank, total_q=rec_q, marks_per_q=marks_per_q, extra_note=extra_note))
+                if st.checkbox("Show Annotated OMR Sheet", value=True, key=f"{state_key_prefix}_show_img_{active_test_id}_{rec['id']}"):
+                    img_path = os.path.join(TEST_DIR, rec.get("img_file", ""))
+                    if os.path.exists(img_path): st.image(img_path, caption="Green: Correct | Red: Wrong | Orange: Double-Shaded | Blue: Actual Key | Grey: Option E", use_container_width=True)
+                if allow_delete:
+                    safe_tf = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in active_test_name)
+                    c_dl, c_del = st.columns(2)
+                    ap = os.path.join(TEST_DIR, rec.get("audit_file", ""))
+                    if os.path.exists(ap):
+                        with open(ap, "rb") as af:
+                            c_dl.download_button(f"Download {rec_q}-Q Audit CSV", af.read(), f"{safe_tf}_audit_{rec.get('Reg No', rec['id'])}.csv", "text/csv", key=f"{state_key_prefix}_dl_{active_test_id}_{rec['id']}", use_container_width=True)
+                    if c_del.button("🗑️ Delete This Scan", key=f"{state_key_prefix}_del_{active_test_id}_{rec['id']}", use_container_width=True):
+                        st.session_state.current_tab = current_tab_lock
+                        delete_scan_record(TEST_DIR, HISTORY_FILE, rec["id"], test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date)
+                        st.toast("பதிவு நீக்கப்பட்டது!"); st.rerun()
 
-        ordered_ids = [sid for sid in st.session_state[order_state_key] if sid in current_valid_ids]
-        for sid in newly_evaluated_ids:
-            if sid in ordered_ids: ordered_ids.remove(sid)
-            ordered_ids.append(sid)
-        for sid in current_valid_ids:
-            if sid not in ordered_ids: ordered_ids.append(sid)
-        st.session_state[order_state_key] = ordered_ids
-        if newly_evaluated_ids and ordered_ids:
-            st.session_state[f"{carousel_prefix}_idx_{active_test_id}"] = ordered_ids.index(newly_evaluated_ids[0]) if newly_evaluated_ids[0] in ordered_ids else len(ordered_ids) - 1
-            st.session_state[f"saved_carousel_idx_{active_test_id}"] = 0
-        if failed_names: st.error(f"4 மூலை கருப்பு சதுரங்கள் தெளிவாகத் தெரியாத கோப்புகள்: {', '.join(failed_names)}")
-        if batch_dup_summaries: st.warning(f"⚠️ **Mobile Number Doubling எச்சரிக்கை ({len(batch_dup_summaries)} தாள்):**\n\n" + "\n".join(f"- {l}" for l in batch_dup_summaries))
-        if ordered_ids:
-            latest_all = load_history(HISTORY_FILE); id_to_rec = {r["id"]: r for r in latest_all}
-            batch_records = [id_to_rec[sid] for sid in ordered_ids if sid in id_to_rec]
-            if batch_records:
-                render_swipeable_result_carousel(batch_records, carousel_prefix, current_tab_lock, sorted(latest_all, key=lambda x: (x["Total Marks"], x["Correct"]), reverse=True), allow_delete=False, dup_lookup=batch_dup_lookup)
-                return True
-        return False
+        def run_batch_scanner_pipeline(uploaded_files, cache_key_prefix, order_state_key, carousel_prefix, current_tab_lock):
+            st.session_state.setdefault("upload_scan_cache", {})
+            st.session_state.setdefault(order_state_key, [])
+            if not uploaded_files:
+                st.session_state[order_state_key] = []; return False
+            expanded_items, pdf_errors = expand_uploaded_files_to_images(uploaded_files)
+            for err_msg in pdf_errors: st.error(err_msg)
+            if not expanded_items: return False
+            failed_names, need_scan_files, batch_dup_lookup, batch_dup_summaries, newly_evaluated_ids = [], [], {}, [], []
+            for label_name, raw_b in expanded_items:
+                c_key = f"{cache_key_prefix}_{settings_sig}_{hashlib.md5(raw_b).hexdigest()}"
+                if c_key not in st.session_state.upload_scan_cache: need_scan_files.append((label_name, raw_b, c_key))
+            if need_scan_files:
+                prog, any_dup = st.progress(0, text="OMR தாள்கள் ஸ்கேன் செய்யப்படுகின்றன..."), False
+                for i_f, (label_name, raw_b, c_key) in enumerate(need_scan_files, 1):
+                    rec_new, dup_info = process_image_bytes(raw_b)
+                    if rec_new:
+                        st.session_state.upload_scan_cache[c_key] = {"id": rec_new["id"], "dup": dup_info}
+                        newly_evaluated_ids.append(rec_new["id"])
+                        if dup_info is not None: any_dup = True
+                    else: st.session_state.upload_scan_cache[c_key] = None
+                    prog.progress(i_f / len(need_scan_files), text=f"Scanned {i_f}/{len(need_scan_files)}: {label_name}")
+                prog.empty()
+                if any_dup: st.toast("⚠️ ஒரே Mobile Number / Duplicate Scan கண்டறியப்பட்டுள்ளது.", icon="⚠️")
 
-    if active_nav == "hd_cam":
-        if not answer_key: st.warning(f"மேலே உள்ள **Answer Key & Candidates** பகுதியில் '{active_test_name}'-க்கான Answer Key CSV-ஐ Upload செய்யவும்.")
-        else:
-            sync_uploader_capture_attribute(True)
-            st.session_state.setdefault("hd_cam_reset_counter", 0)
-            hd_files = st.file_uploader(f"Capture OMR Sheet using HD Camera for '{active_test_name}'", type=["jpg", "jpeg", "png"], accept_multiple_files=True, key=f"hd_cam_uploader_{active_test_id}_{st.session_state.hd_cam_reset_counter}")
-            if run_batch_scanner_pipeline(hd_files, "hdcam", f"hdcam_batch_order_{active_test_id}", "hdcam_carousel", "hd_cam"):
-                if st.button("🧹 Clear HD Camera Session (Keep All Saved Scans)", use_container_width=True):
-                    st.session_state.current_tab = "hd_cam"; st.session_state.hd_cam_reset_counter += 1; st.session_state[f"hdcam_batch_order_{active_test_id}"] = []; st.session_state[f"hdcam_carousel_idx_{active_test_id}"] = 0; st.rerun()
+            current_valid_ids = []
+            for label_name, raw_b in expanded_items:
+                ce = st.session_state.upload_scan_cache.get(f"{cache_key_prefix}_{settings_sig}_{hashlib.md5(raw_b).hexdigest()}")
+                if ce and ce.get("id"):
+                    sid = ce["id"]
+                    if sid not in current_valid_ids: current_valid_ids.append(sid)
+                    if ce.get("dup"):
+                        d_inf = ce["dup"]; batch_dup_lookup[sid] = d_inf
+                        batch_dup_summaries.append(f"**Mobile: {d_inf['mobile']}** — {d_inf['name']} ({d_inf['prev_marks']} Marks)")
+                else: failed_names.append(label_name)
 
-    elif active_nav == "gallery":
-        if not answer_key: st.warning(f"மேலே உள்ள **Answer Key & Candidates** பகுதியில் '{active_test_name}'-க்கான Answer Key CSV-ஐ Upload செய்யவும்.")
-        else:
-            sync_uploader_capture_attribute(False)
-            st.session_state.setdefault("gallery_reset_counter", 0)
-            gal_files = st.file_uploader(f"Select OMR Photos or Multi-Page PDFs for '{active_test_name}' (JPG / PNG / PDF)", type=["jpg", "jpeg", "png", "pdf"], accept_multiple_files=True, key=f"gallery_uploader_{active_test_id}_{st.session_state.gallery_reset_counter}")
-            if run_batch_scanner_pipeline(gal_files, "gallery", f"gallery_batch_order_{active_test_id}", "gallery_carousel", "gallery"):
-                if st.button("🧹 Clear Gallery / PDF Batch View (Keep All Saved Scans)", use_container_width=True):
-                    st.session_state.current_tab = "gallery"; st.session_state.gallery_reset_counter += 1; st.session_state[f"gallery_batch_order_{active_test_id}"] = []; st.session_state[f"gallery_carousel_idx_{active_test_id}"] = 0; st.rerun()
+            ordered_ids = [sid for sid in st.session_state[order_state_key] if sid in current_valid_ids]
+            for sid in newly_evaluated_ids:
+                if sid in ordered_ids: ordered_ids.remove(sid)
+                ordered_ids.append(sid)
+            for sid in current_valid_ids:
+                if sid not in ordered_ids: ordered_ids.append(sid)
+            st.session_state[order_state_key] = ordered_ids
+            if newly_evaluated_ids and ordered_ids:
+                st.session_state[f"{carousel_prefix}_idx_{active_test_id}"] = ordered_ids.index(newly_evaluated_ids[0]) if newly_evaluated_ids[0] in ordered_ids else len(ordered_ids) - 1
+                st.session_state[f"saved_carousel_idx_{active_test_id}"] = 0
+            if failed_names: st.error(f"4 மூலை கருப்பு சதுரங்கள் தெளிவாகத் தெரியாத கோப்புகள்: {', '.join(failed_names)}")
+            if batch_dup_summaries: st.warning(f"⚠️ **Mobile Number Doubling எச்சரிக்கை ({len(batch_dup_summaries)} தாள்):**\n\n" + "\n".join(f"- {l}" for l in batch_dup_summaries))
+            if ordered_ids:
+                latest_all = load_history(HISTORY_FILE); id_to_rec = {r["id"]: r for r in latest_all}
+                batch_records = [id_to_rec[sid] for sid in ordered_ids if sid in id_to_rec]
+                if batch_records:
+                    render_swipeable_result_carousel(batch_records, carousel_prefix, current_tab_lock, sorted(latest_all, key=lambda x: (x["Total Marks"], x["Correct"]), reverse=True), allow_delete=False, dup_lookup=batch_dup_lookup)
+                    return True
+            return False
 
-    elif active_nav == "saved":
-        records = load_history(HISTORY_FILE)
-        if not records: st.info(f"'{active_test_name}'-ல் இதுவரை எந்த OMR தாளும் சேமிக்கப்படவில்லை.")
-        else:
-            st.subheader(f"{active_test_name}{f' ({active_test_date})' if active_test_date else ''} — Exam Results ({len(records)})")
-            for r in records:
-                for k in ("Reg No", "Candidate Name", "Mobile No", "Date of Birth", "Gender", "Community", "PSTM"): r.setdefault(k, "")
-                r.setdefault("Total Questions", eval_q_count)
-            safe_tf = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in active_test_name)
-            with st.expander("📲 Send Results on WhatsApp (Same Tab in Chrome)", expanded=False):
-                wa_extra_note = st.text_input("கூடுதல் செய்தி (Optional)", placeholder="எ.கா: Next Mock Test on Sunday 10:00 AM", key=f"wa_note_{active_test_id}")
-                render_bulk_whatsapp_launcher(active_test_id, records, active_test_name, active_test_date, eval_q_count, marks_per_q, extra_note=wa_extra_note)
-                st.download_button("💻 Download Hands-Free PC Auto-Sender Script (.py)", generate_pc_autosender_script(records, active_test_name, active_test_date, eval_q_count, marks_per_q, extra_note=wa_extra_note).encode("utf-8"), f"{safe_tf}_whatsapp_autosend.py", "text/x-python", use_container_width=True)
-
-            f_col1, f_col2 = st.columns(2)
-            view_filter = f_col1.radio("Filter Scans", ["All Scans", f"Pending Name ({pending_count})"], horizontal=True)
-            sort_mode = f_col2.radio("Order", ["Scan Order (Latest First)", "Rank List (Highest Marks First)"], horizontal=True)
-            export_df = pd.DataFrame(records)
-            if active_test_date: export_df["Exam Date"] = active_test_date
-            date_part = ["Exam Date"] if active_test_date else []
-            if "Rank List" in sort_mode:
-                export_df = export_df.sort_values(by=["Total Marks", "Correct"], ascending=[False, False]).reset_index(drop=True)
-                export_df.insert(0, "Rank", export_df.index + 1)
-                summary_cols = ["Rank", "Reg No", "Candidate Name"] + date_part + ["Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
+        if active_nav == "hd_cam":
+            if not answer_key: st.warning(f"மேலே உள்ள **Answer Key & Candidates** பகுதியில் '{active_test_name}'-க்கான Answer Key CSV-ஐ Upload செய்யவும்.")
             else:
-                summary_cols = ["Reg No", "Candidate Name"] + date_part + ["Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
-            summary_df = export_df[summary_cols]
-            with st.expander("📊 Full Rank List Table, Google Drive Backup & CSV Download", expanded=False):
-                st.dataframe(summary_df, use_container_width=True)
-                b1, b2, b3 = st.columns(3)
-                b1.download_button(f"Download '{active_test_name}' Results (CSV)", summary_df.to_csv(index=False).encode("utf-8"), f"{safe_tf}_results_{datetime.now().strftime('%Y%m%d')}.csv", "text/csv", type="primary", use_container_width=True)
-                if b2.button("☁️ Sync Now to Google Drive", use_container_width=True):
-                    st.session_state.current_tab = "saved"
-                    ok_s, msg_s = sync_test_to_gdrive(active_test_id, active_test_name, active_test_date, records)
-                    if ok_s: st.success("Google Drive-ல் வெற்றிகரமாகச் சேமிக்கப்பட்டது!")
-                    else: st.error(f"Google Drive Sync தோல்வி: {msg_s}")
-                if b3.button(f"Clear '{active_test_name}' Scans", use_container_width=True):
-                    st.session_state.current_tab = "saved"
-                    clear_test_history(TEST_DIR, HISTORY_FILE, test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date); st.rerun()
+                sync_uploader_capture_attribute(True)
+                st.session_state.setdefault("hd_cam_reset_counter", 0)
+                hd_files = st.file_uploader(f"Capture OMR Sheet using HD Camera for '{active_test_name}'", type=["jpg", "jpeg", "png"], accept_multiple_files=True, key=f"hd_cam_uploader_{active_test_id}_{st.session_state.hd_cam_reset_counter}")
+                if run_batch_scanner_pipeline(hd_files, "hdcam", f"hdcam_batch_order_{active_test_id}", "hdcam_carousel", "hd_cam"):
+                    if st.button("🧹 Clear HD Camera Session (Keep All Saved Scans)", use_container_width=True):
+                        st.session_state.current_tab = "hd_cam"; st.session_state.hd_cam_reset_counter += 1; st.session_state[f"hdcam_batch_order_{active_test_id}"] = []; st.session_state[f"hdcam_carousel_idx_{active_test_id}"] = 0; st.rerun()
 
-            st.divider()
-            ranked_sorted = sorted(records, key=lambda x: (x["Total Marks"], x["Correct"]), reverse=True)
-            shown_records = [r for r in (ranked_sorted if "Rank List" in sort_mode else records) if view_filter == "All Scans" or not r.get("Candidate Name", "").strip()]
-            render_swipeable_result_carousel(shown_records, "saved_carousel", "saved", ranked_sorted, extra_note=wa_extra_note, allow_delete=True)
-
-    elif active_nav == "gen":
-        st.subheader(f"🖨️ Custom OMR Sheet Generator — {active_test_name}")
-        default_omr_subtitle = f"{active_test_name} ({active_test_date}) — OMR ANSWER SHEET" if active_test_date else f"{active_test_name} — OMR ANSWER SHEET"
-        g_col1, g_col2 = st.columns(2)
-        with g_col1:
-            gen_total_q = int(st.number_input("Number of Questions (1 – 200)", min_value=1, max_value=200, value=int(MAX_LAYOUT_Q), step=10, key=f"gen_q_count_{active_test_id}"))
-            gen_centre_title = st.text_input("Centre / Institution Heading", value="District Employment and Career Guidance Centre, Coimbatore - 29", key=f"gen_centre_{active_test_id}")
-            gen_exam_subtitle = st.text_input("Exam Title & Date on OMR Sheet", value=default_omr_subtitle, key=f"gen_subtitle_{active_test_id}_{active_test_date}")
-            gen_color_choice = st.radio("OMR Sheet Print Color", ["Pink OMR (Standard Scanner Friendly)", "Black & White Print"], horizontal=True, key=f"gen_color_{active_test_id}")
-        with g_col2:
-            gen_onspot_prefix = st.text_input("On-Spot ID Prefix", value="SPOT", key=f"gen_spot_prefix_{active_test_id}")
-            s_c1, s_c2 = st.columns(2)
-            gen_onspot_start = int(s_c1.number_input("On-Spot Start No", min_value=1, max_value=9999, value=1, step=1, key=f"gen_spot_start_{active_test_id}"))
-            gen_onspot_count = int(s_c2.number_input("On-Spot Sheet Count", min_value=1, max_value=500, value=200, step=10, key=f"gen_spot_count_{active_test_id}"))
-            r_c1, r_c2 = st.columns(2)
-            gen_skip_n = int(r_c1.number_input("Skip First N Registered", min_value=0, max_value=5000, value=0, step=1, key=f"gen_skip_{active_test_id}"))
-            gen_start_reg = int(r_c2.number_input("Auto Reg No Start (if missing)", min_value=1, max_value=999999, value=1001, step=1, key=f"gen_start_reg_{active_test_id}"))
-        gen_cand_upload = st.file_uploader("Registered Candidates CSV (Optional)", type=["csv"], key=f"gen_cand_csv_{active_test_id}")
-
-        if st.button(f"✨ Generate {gen_total_q}-Question Custom OMR & Sync Scanner", type="primary", use_container_width=True, key=f"btn_generate_omr_{active_test_id}"):
-            st.session_state.current_tab = "gen"
-            if gen_cand_upload is not None:
-                with open(SAVED_CAND_CSV, "wb") as cf:
-                    cf.write(gen_cand_upload.getvalue())
-            accent_hex, alt_hex = ("#E00070", "#FCE8F0") if "Pink" in gen_color_choice else ("#000000", "#F1F5F9")
-            new_layout, base_svg_str = build_omr_base_layout_and_svg(gen_total_q, gen_centre_title.strip() or "District Employment and Career Guidance Centre, Coimbatore - 29", gen_exam_subtitle.strip() or default_omr_subtitle, accent_hex, alt_hex)
-            all_reg_cands = parse_candidates_csv_file(SAVED_CAND_CSV, start_reg_no=gen_start_reg)
-            for c_item in all_reg_cands:
-                new_layout["candidates_map"][c_item["reg_no"]] = {k: c_item[k] for k in ("name", "mobile", "dob", "gender", "community", "pstm")}
-            reg_to_print = all_reg_cands[gen_skip_n:]
-            clean_prefix = (gen_onspot_prefix.strip() or "SPOT").upper()
-            onspot_cands = []
-            for num in range(gen_onspot_start, gen_onspot_start + gen_onspot_count):
-                spot_id = f"{clean_prefix}{num:03d}"
-                onspot_cands.append({"reg_no": spot_id, "name": "", "mobile": "", "dob_digits": "", "gender": "", "community": "", "pstm": ""})
-                new_layout["candidates_map"].setdefault(spot_id, {"name": "", "mobile": "", "dob": "", "gender": "", "community": "", "pstm": ""})
-            with open(TEST_LAYOUT_FILE, "w", encoding="utf-8") as lf:
-                json.dump(new_layout, lf, indent=2)
-            try:
-                with open(GLOBAL_LAYOUT_FILE, "w", encoding="utf-8") as gf:
-                    json.dump(new_layout, gf, indent=2)
-            except Exception:
-                pass
-            reg_html_str = _render_omr_html_document(reg_to_print, base_svg_str, f"{active_test_name} ({gen_total_q}Q Registered OMR)", accent_hex, False) if reg_to_print else ""
-            onspot_html_str = _render_omr_html_document(onspot_cands, base_svg_str, f"{active_test_name} ({gen_total_q}Q On-Spot OMR)", accent_hex, True)
-            st.session_state[f"gen_bundle_{active_test_id}"] = {"total_q": gen_total_q, "reg_count": len(reg_to_print), "onspot_count": len(onspot_cands), "spot_range": f"{onspot_cands[0]['reg_no']} – {onspot_cands[-1]['reg_no']}", "reg_html": reg_html_str, "onspot_html": onspot_html_str, "preview_html": reg_html_str or onspot_html_str}
-            st.rerun()
-
-        gen_bundle = st.session_state.get(f"gen_bundle_{active_test_id}")
-        if gen_bundle:
-            st.success(f"✅ **{gen_bundle['total_q']} Questions** Custom OMR தயார்! (Registered: **{gen_bundle['reg_count']}** | On-Spot: **{gen_bundle['onspot_count']}** [{gen_bundle['spot_range']}])")
-            safe_gf = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in active_test_name)
-            dl1, dl2 = st.columns(2)
-            if gen_bundle["reg_html"]:
-                dl1.download_button(f"📥 Download Registered OMR ({gen_bundle['reg_count']} Pages - HTML)", gen_bundle["reg_html"].encode("utf-8"), f"{safe_gf}_{gen_bundle['total_q']}Q_registered.html", "text/html", type="primary", use_container_width=True)
+        elif active_nav == "gallery":
+            if not answer_key: st.warning(f"மேலே உள்ள **Answer Key & Candidates** பகுதியில் '{active_test_name}'-க்கான Answer Key CSV-ஐ Upload செய்யவும்.")
             else:
-                dl1.info("Registered OMR வேண்டுமென்றால் மேலே Candidates CSV-ஐ Upload செய்யவும்.")
-            dl2.download_button(f"📥 Download On-Spot OMR ({gen_bundle['onspot_count']} Pages - HTML)", gen_bundle["onspot_html"].encode("utf-8"), f"{safe_gf}_{gen_bundle['total_q']}Q_onspot.html", "text/html", type="primary", use_container_width=True)
-            st.caption("💡 பதிவிறக்கிய HTML கோப்பை Chrome Browser-ல் திறந்து **Ctrl + P** அழுத்தினால் A4 Print அல்லது Save as PDF செய்யலாம்.")
-            with st.expander("👁️ OMR Sheet Live Preview (Page 1)", expanded=False):
-                components.html(gen_bundle["preview_html"], height=680, scrolling=True)
+                sync_uploader_capture_attribute(False)
+                st.session_state.setdefault("gallery_reset_counter", 0)
+                gal_files = st.file_uploader(f"Select OMR Photos or Multi-Page PDFs for '{active_test_name}' (JPG / PNG / PDF)", type=["jpg", "jpeg", "png", "pdf"], accept_multiple_files=True, key=f"gallery_uploader_{active_test_id}_{st.session_state.gallery_reset_counter}")
+                if run_batch_scanner_pipeline(gal_files, "gallery", f"gallery_batch_order_{active_test_id}", "gallery_carousel", "gallery"):
+                    if st.button("🧹 Clear Gallery / PDF Batch View (Keep All Saved Scans)", use_container_width=True):
+                        st.session_state.current_tab = "gallery"; st.session_state.gallery_reset_counter += 1; st.session_state[f"gallery_batch_order_{active_test_id}"] = []; st.session_state[f"gallery_carousel_idx_{active_test_id}"] = 0; st.rerun()
+
+        elif active_nav == "saved":
+            records = load_history(HISTORY_FILE)
+            if not records: st.info(f"'{active_test_name}'-ல் இதுவரை எந்த OMR தாளும் சேமிக்கப்படவில்லை.")
+            else:
+                st.subheader(f"{active_test_name}{f' ({active_test_date})' if active_test_date else ''} — Exam Results ({len(records)})")
+                for r in records:
+                    for k in ("Reg No", "Candidate Name", "Mobile No", "Date of Birth", "Gender", "Community", "PSTM"): r.setdefault(k, "")
+                    r.setdefault("Total Questions", eval_q_count)
+                safe_tf = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in active_test_name)
+                with st.expander("📲 Send Results on WhatsApp (Same Tab in Chrome)", expanded=False):
+                    wa_extra_note = st.text_input("கூடுதல் செய்தி (Optional)", placeholder="எ.கா: Next Mock Test on Sunday 10:00 AM", key=f"wa_note_{active_test_id}")
+                    render_bulk_whatsapp_launcher(active_test_id, records, active_test_name, active_test_date, eval_q_count, marks_per_q, extra_note=wa_extra_note)
+                    st.download_button("💻 Download Hands-Free PC Auto-Sender Script (.py)", generate_pc_autosender_script(records, active_test_name, active_test_date, eval_q_count, marks_per_q, extra_note=wa_extra_note).encode("utf-8"), f"{safe_tf}_whatsapp_autosend.py", "text/x-python", use_container_width=True)
+
+                f_col1, f_col2 = st.columns(2)
+                view_filter = f_col1.radio("Filter Scans", ["All Scans", f"Pending Name ({pending_count})"], horizontal=True)
+                sort_mode = f_col2.radio("Order", ["Scan Order (Latest First)", "Rank List (Highest Marks First)"], horizontal=True)
+                export_df = pd.DataFrame(records)
+                if active_test_date: export_df["Exam Date"] = active_test_date
+                date_part = ["Exam Date"] if active_test_date else []
+                if "Rank List" in sort_mode:
+                    export_df = export_df.sort_values(by=["Total Marks", "Correct"], ascending=[False, False]).reset_index(drop=True)
+                    export_df.insert(0, "Rank", export_df.index + 1)
+                    summary_cols = ["Rank", "Reg No", "Candidate Name"] + date_part + ["Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
+                else:
+                    summary_cols = ["Reg No", "Candidate Name"] + date_part + ["Mobile No", "Date of Birth", "Gender", "Community", "PSTM", "Total Questions", "Correct", "Wrong", "Double Shaded", "Total Incorrect", "Option E", "Unanswered", "Total Marks", "Scanned Time"]
+                summary_df = export_df[summary_cols]
+                with st.expander("📊 Full Rank List Table, Google Drive Backup & CSV Download", expanded=False):
+                    st.dataframe(summary_df, use_container_width=True)
+                    b1, b2, b3 = st.columns(3)
+                    b1.download_button(f"Download '{active_test_name}' Results (CSV)", summary_df.to_csv(index=False).encode("utf-8"), f"{safe_tf}_results_{datetime.now().strftime('%Y%m%d')}.csv", "text/csv", type="primary", use_container_width=True)
+                    if b2.button("☁️ Sync Now to Google Drive", use_container_width=True):
+                        st.session_state.current_tab = "saved"
+                        ok_s, msg_s = sync_test_to_gdrive(active_test_id, active_test_name, active_test_date, records)
+                        if ok_s: st.success("Google Drive-ல் வெற்றிகரமாகச் சேமிக்கப்பட்டது!")
+                        else: st.error(f"Google Drive Sync தோல்வி: {msg_s}")
+                    if b3.button(f"Clear '{active_test_name}' Scans", use_container_width=True):
+                        st.session_state.current_tab = "saved"
+                        clear_test_history(TEST_DIR, HISTORY_FILE, test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date); st.rerun()
+
+                st.divider()
+                ranked_sorted = sorted(records, key=lambda x: (x["Total Marks"], x["Correct"]), reverse=True)
+                shown_records = [r for r in (ranked_sorted if "Rank List" in sort_mode else records) if view_filter == "All Scans" or not r.get("Candidate Name", "").strip()]
+                render_swipeable_result_carousel(shown_records, "saved_carousel", "saved", ranked_sorted, extra_note=wa_extra_note, allow_delete=True)
+
+        elif active_nav == "gen":
+            st.subheader(f"🖨️ Custom OMR Sheet Generator — {active_test_name}")
+            default_omr_subtitle = f"{active_test_name} ({active_test_date}) — OMR ANSWER SHEET" if active_test_date else f"{active_test_name} — OMR ANSWER SHEET"
+            g_col1, g_col2 = st.columns(2)
+            with g_col1:
+                gen_total_q = int(st.number_input("Number of Questions (1 – 200)", min_value=1, max_value=200, value=int(MAX_LAYOUT_Q), step=10, key=f"gen_q_count_{active_test_id}"))
+                gen_centre_title = st.text_input("Centre / Institution Heading", value="District Employment and Career Guidance Centre, Coimbatore - 29", key=f"gen_centre_{active_test_id}")
+                gen_exam_subtitle = st.text_input("Exam Title & Date on OMR Sheet", value=default_omr_subtitle, key=f"gen_subtitle_{active_test_id}_{active_test_date}")
+                gen_color_choice = st.radio("OMR Sheet Print Color", ["Pink OMR (Standard Scanner Friendly)", "Black & White Print"], horizontal=True, key=f"gen_color_{active_test_id}")
+            with g_col2:
+                gen_onspot_prefix = st.text_input("On-Spot ID Prefix", value="SPOT", key=f"gen_spot_prefix_{active_test_id}")
+                s_c1, s_c2 = st.columns(2)
+                gen_onspot_start = int(s_c1.number_input("On-Spot Start No", min_value=1, max_value=9999, value=1, step=1, key=f"gen_spot_start_{active_test_id}"))
+                gen_onspot_count = int(s_c2.number_input("On-Spot Sheet Count", min_value=1, max_value=500, value=200, step=10, key=f"gen_spot_count_{active_test_id}"))
+                r_c1, r_c2 = st.columns(2)
+                gen_skip_n = int(r_c1.number_input("Skip First N Registered", min_value=0, max_value=5000, value=0, step=1, key=f"gen_skip_{active_test_id}"))
+                gen_start_reg = int(r_c2.number_input("Auto Reg No Start (if missing)", min_value=1, max_value=999999, value=1001, step=1, key=f"gen_start_reg_{active_test_id}"))
+            gen_cand_upload = st.file_uploader("Registered Candidates CSV (Optional)", type=["csv"], key=f"gen_cand_csv_{active_test_id}")
+
+            if st.button(f"✨ Generate {gen_total_q}-Question Custom OMR & Sync Scanner", type="primary", use_container_width=True, key=f"btn_generate_omr_{active_test_id}"):
+                st.session_state.current_tab = "gen"
+                if gen_cand_upload is not None:
+                    with open(SAVED_CAND_CSV, "wb") as cf:
+                        cf.write(gen_cand_upload.getvalue())
+                accent_hex, alt_hex = ("#E00070", "#FCE8F0") if "Pink" in gen_color_choice else ("#000000", "#F1F5F9")
+                new_layout, base_svg_str = build_omr_base_layout_and_svg(gen_total_q, gen_centre_title.strip() or "District Employment and Career Guidance Centre, Coimbatore - 29", gen_exam_subtitle.strip() or default_omr_subtitle, accent_hex, alt_hex)
+                all_reg_cands = parse_candidates_csv_file(SAVED_CAND_CSV, start_reg_no=gen_start_reg)
+                for c_item in all_reg_cands:
+                    new_layout["candidates_map"][c_item["reg_no"]] = {k: c_item[k] for k in ("name", "mobile", "dob", "gender", "community", "pstm")}
+                reg_to_print = all_reg_cands[gen_skip_n:]
+                clean_prefix = (gen_onspot_prefix.strip() or "SPOT").upper()
+                onspot_cands = []
+                for num in range(gen_onspot_start, gen_onspot_start + gen_onspot_count):
+                    spot_id = f"{clean_prefix}{num:03d}"
+                    onspot_cands.append({"reg_no": spot_id, "name": "", "mobile": "", "dob_digits": "", "gender": "", "community": "", "pstm": ""})
+                    new_layout["candidates_map"].setdefault(spot_id, {"name": "", "mobile": "", "dob": "", "gender": "", "community": "", "pstm": ""})
+                with open(TEST_LAYOUT_FILE, "w", encoding="utf-8") as lf:
+                    json.dump(new_layout, lf, indent=2)
+                try:
+                    with open(GLOBAL_LAYOUT_FILE, "w", encoding="utf-8") as gf:
+                        json.dump(new_layout, gf, indent=2)
+                except Exception:
+                    pass
+                reg_html_str = _render_omr_html_document(reg_to_print, base_svg_str, f"{active_test_name} ({gen_total_q}Q Registered OMR)", accent_hex, False) if reg_to_print else ""
+                onspot_html_str = _render_omr_html_document(onspot_cands, base_svg_str, f"{active_test_name} ({gen_total_q}Q On-Spot OMR)", accent_hex, True)
+                st.session_state[f"gen_bundle_{active_test_id}"] = {"total_q": gen_total_q, "reg_count": len(reg_to_print), "onspot_count": len(onspot_cands), "spot_range": f"{onspot_cands[0]['reg_no']} – {onspot_cands[-1]['reg_no']}", "reg_html": reg_html_str, "onspot_html": onspot_html_str, "preview_html": reg_html_str or onspot_html_str}
+                st.rerun()
+
+            gen_bundle = st.session_state.get(f"gen_bundle_{active_test_id}")
+            if gen_bundle:
+                st.success(f"✅ **{gen_bundle['total_q']} Questions** Custom OMR தயார்! (Registered: **{gen_bundle['reg_count']}** | On-Spot: **{gen_bundle['onspot_count']}** [{gen_bundle['spot_range']}])")
+                safe_gf = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in active_test_name)
+                dl1, dl2 = st.columns(2)
+                if gen_bundle["reg_html"]:
+                    dl1.download_button(f"📥 Download Registered OMR ({gen_bundle['reg_count']} Pages - HTML)", gen_bundle["reg_html"].encode("utf-8"), f"{safe_gf}_{gen_bundle['total_q']}Q_registered.html", "text/html", type="primary", use_container_width=True)
+                else:
+                    dl1.info("Registered OMR வேண்டுமென்றால் மேலே Candidates CSV-ஐ Upload செய்யவும்.")
+                dl2.download_button(f"📥 Download On-Spot OMR ({gen_bundle['onspot_count']} Pages - HTML)", gen_bundle["onspot_html"].encode("utf-8"), f"{safe_gf}_{gen_bundle['total_q']}Q_onspot.html", "text/html", type="primary", use_container_width=True)
+                st.caption("💡 பதிவிறக்கிய HTML கோப்பை Chrome Browser-ல் திறந்து **Ctrl + P** அழுத்தினால் A4 Print அல்லது Save as PDF செய்யலாம்.")
+                with st.expander("👁️ OMR Sheet Live Preview (Page 1)", expanded=False):
+                    components.html(gen_bundle["preview_html"], height=680, scrolling=True)
