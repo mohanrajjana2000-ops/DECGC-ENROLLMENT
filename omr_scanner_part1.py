@@ -230,6 +230,22 @@ def save_offices_config(cfg):
     with open(OFFICES_CONFIG_FILE, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2, ensure_ascii=False)
 
+def delete_office_account(office_id):
+    offices_cfg = load_offices_config()
+    if office_id not in offices_cfg:
+        return False, "அலுவலகம் காணப்படவில்லை."
+    if office_id == "cbe_office" or len(offices_cfg) <= 1:
+        return False, "Main Office (cbe_office)-ஐ நீக்க முடியாது."
+    del offices_cfg[office_id]
+    save_offices_config(offices_cfg)
+    shutil.rmtree(os.path.join(BASE_TESTS_ROOT, office_id), ignore_errors=True)
+    if st.session_state.get("active_office_id") == office_id:
+        st.session_state.active_office_id = next(iter(offices_cfg.keys()))
+        st.session_state.enrolled_df = pd.DataFrame()
+        st.session_state.enr_auto_synced = False
+        st.session_state.pending_test_id = "__none__"
+    return True, f"அலுவலகம் '{office_id}' வெற்றிகரமாக நீக்கப்பட்டது!"
+
 def get_active_office_id():
     return st.session_state.get("active_office_id", "cbe_office")
 
@@ -1655,7 +1671,7 @@ if st.session_state.app_page == "home":
     st.markdown('</div>', unsafe_allow_html=True)
 
 # ==========================================================
-# SUPER ADMIN PANEL (Mohanraj — Approvals, Offices & Controls)
+# SUPER ADMIN PANEL (Mohanraj — Approvals, Offices & Delete)
 # ==========================================================
 elif st.session_state.app_page == "admin":
     if not is_super_admin():
@@ -1668,7 +1684,7 @@ elif st.session_state.app_page == "admin":
         f"⏳ Pending Approvals ({len(pending_oids)})",
         "📊 All Offices Overview",
         "➕ Create New Office",
-        "⚙️ Edit / Block Office"
+        "⚙️ Edit / Block / Delete Office"
     ])
 
     with adm_t0:
@@ -1779,7 +1795,7 @@ elif st.session_state.app_page == "admin":
                     st.rerun()
 
     with adm_t3:
-        edit_oid = st.selectbox("Select Office to Edit", options=list(offices_cfg.keys()), format_func=lambda k: f"{k} — {offices_cfg[k].get('name', '')}", key="adm_edit_oid")
+        edit_oid = st.selectbox("Select Office to Edit / Delete", options=list(offices_cfg.keys()), format_func=lambda k: f"{k} — {offices_cfg[k].get('name', '')}", key="adm_edit_oid")
         ecfg = offices_cfg[edit_oid]
         with st.form(f"edit_office_form_{edit_oid}"):
             ec1, ec2 = st.columns(2)
@@ -1810,6 +1826,22 @@ elif st.session_state.app_page == "admin":
                 save_offices_config(offices_cfg)
                 st.success(f"'{edit_oid}' விவரங்கள் சேமிக்கப்பட்டன!")
                 st.rerun()
+
+        st.divider()
+        with st.container(border=True):
+            st.markdown(f"#### 🗑️ Delete Office Permanently (`{edit_oid}`)")
+            if edit_oid == "cbe_office":
+                st.info("🛡️ Main Office (`cbe_office`) பாதுகாக்கப்பட்டுள்ளது — இதை நீக்க முடியாது.")
+            else:
+                st.caption("இதை நீக்கினால் இந்த அலுவலகத்தின் Login மற்றும் இந்த App-ல் உள்ள local தரவுகள் மட்டுமே அழியும் (அவர்களுடைய Google Drive கோப்புகள் அழியாது).")
+                confirm_del = st.checkbox(f"ஆம், '{ecfg.get('name', edit_oid)}' (`{edit_oid}`)-ஐ நிரந்தரமாக நீக்க உறுதிப்படுத்துகிறேன்.", key=f"chk_del_{edit_oid}")
+                if st.button(f"🗑️ Delete '{edit_oid}'", disabled=(not confirm_del), use_container_width=True, key=f"btn_del_office_{edit_oid}"):
+                    ok_d, msg_d = delete_office_account(edit_oid)
+                    if ok_d:
+                        st.toast(msg_d)
+                        st.rerun()
+                    else:
+                        st.error(msg_d)
 
 # ==========================================================
 # MODULE A: ENROLLMENT (3 Direct Tabs + Split-Screen Preview)
