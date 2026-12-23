@@ -440,7 +440,7 @@ def _decode_1d_profile_code128(profile_1d):
 def get_enrollment_webhook_config():
     cfg = get_active_office_cfg()
     url = str(cfg.get("enrollment_webhook_url", "")).strip()
-    token = str(cfg.get("enrollment_webhook_token", "AD_SEC_2027")).strip()
+    token = str(cfg.get("enrollment_webhook_token", "")).strip()
     if not url and get_active_office_id() == "cbe_office":
         try:
             url = str(st.secrets.get("ENROLLMENT_WEBHOOK_URL", "")).strip()
@@ -633,7 +633,7 @@ def build_printable_enrollment_form_html(heading, reg_no, row_dict):
     gender_html = " / ".join(f"<b style='border:1px solid #000;padding:1px 5px;border-radius:3px;'>{g}</b>" if (g_low and (g_low == g.lower() or g_low.startswith(g.lower()[0]))) else g for g in ["Male", "Female", "Transgender"])
     photo_html = f'<img src="{photo_src}" alt="Photo" style="width:100%;height:100%;object-fit:cover;display:block;" referrerpolicy="no-referrer"/>' if photo_src else '<div style="font-size:11px;color:#334155;text-align:center;padding:8px;">Paste a recent<br>photograph</div>'
     sign_html = f'<img src="{sign_src}" alt="Signature" style="max-height:38px;max-width:150px;object-fit:contain;display:block;margin:0 auto 2px auto;" referrerpolicy="no-referrer"/>' if sign_src else '<div style="height:34px;"></div>'
-    safe_heading = _esc(heading or "DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE")
+    safe_heading = _esc(heading or "STUDYDESK")
     logo_html = _get_tn_logo_html()
 
     return f"""<!DOCTYPE html><html lang="ta"><head><meta charset="UTF-8"><title>Student Registration Form - {_esc(reg_no)}</title>
@@ -1129,6 +1129,65 @@ def save_history(history_file, records, test_id="", test_name="", exam_date=""):
         try: sync_test_to_gdrive(test_id, test_name or test_id, exam_date, records)
         except Exception: pass
 
+def reevaluate_saved_scans_with_new_key(test_dir, history_file, new_answer_key, marks_per_q=1.5, invalid_questions=None, test_id="", test_name="", exam_date=""):
+    """Re-evaluate all already-scanned OMR sheets using their saved audit CSVs & the new Answer Key."""
+    if not new_answer_key:
+        return 0
+    records = load_history(history_file)
+    if not records:
+        return 0
+    inv_set = set(invalid_questions or [])
+    updated_count = 0
+    for rec in records:
+        audit_name = rec.get("audit_file", "")
+        audit_path = os.path.join(test_dir, audit_name) if audit_name else ""
+        if not audit_path or not os.path.exists(audit_path):
+            continue
+        try:
+            df_aud = pd.read_csv(audit_path, dtype=str).fillna("")
+            correct_cnt = invalid_cnt = wrong_cnt = double_cnt = opt_e_cnt = unanswered_cnt = 0
+            new_rows = []
+            for _, row in df_aud.iterrows():
+                q_num = int(float(row["Question"]))
+                marked = str(row.get("Marked", "None")).strip() or "None"
+                correct_ans = new_answer_key.get(q_num, "")
+                is_invalid_q = (q_num in inv_set) or (correct_ans in ("INVALID", "*", "GRACE", "ALL", "CANCELLED"))
+                if is_invalid_q:
+                    invalid_cnt += 1
+                    status = "Invalid (Grace Mark)"
+                elif marked in ("", "None", "nan"):
+                    unanswered_cnt += 1
+                    marked, status = "None", "Unanswered"
+                elif "," in marked:
+                    double_cnt += 1
+                    status = "Double-Shaded (Wrong)"
+                elif marked == "E":
+                    opt_e_cnt += 1
+                    status = "Option E"
+                elif marked == correct_ans:
+                    correct_cnt += 1
+                    status = "Correct"
+                else:
+                    wrong_cnt += 1
+                    status = "Wrong"
+                new_rows.append({"Question": q_num, "Marked": marked, "Answer_Key": "INVALID" if is_invalid_q else correct_ans, "Status": status})
+            pd.DataFrame(new_rows).to_csv(audit_path, index=False)
+            rec["Total Questions"] = len(new_rows)
+            rec["Correct"] = correct_cnt
+            rec["Invalid / Grace"] = invalid_cnt
+            rec["Wrong"] = wrong_cnt
+            rec["Double Shaded"] = double_cnt
+            rec["Total Incorrect"] = wrong_cnt + double_cnt
+            rec["Option E"] = opt_e_cnt
+            rec["Unanswered"] = unanswered_cnt
+            rec["Total Marks"] = round((correct_cnt + invalid_cnt) * marks_per_q, 2)
+            updated_count += 1
+        except Exception:
+            continue
+    if updated_count > 0:
+        save_history(history_file, records, test_id=test_id, test_name=test_name, exam_date=exam_date)
+    return updated_count
+
 def upsert_scan_record(test_dir, history_file, scan_id, reg_no, cand_name, summary, annotated_img, name_strip_img, settings_sig, test_id="", test_name="", exam_date=""):
     records = load_history(history_file)
     matched_idx, prev_rec_snapshot, same_mobile_existing = None, None, None
@@ -1196,10 +1255,32 @@ def clear_test_history(test_dir, history_file, test_id="", test_name="", exam_da
     save_history(history_file, [], test_id=test_id, test_name=test_name, exam_date=exam_date)
 
 # ==========================================================
-# Camera Capture, WhatsApp Desk & Swipe Pad
+# Camera Capture (Preserves CSV Uploaders!), WhatsApp & Swipe
 # ==========================================================
 def sync_uploader_capture_attribute(enable_camera):
-    components.html(f"""<!DOCTYPE html><html><body><script>const u={'true' if enable_camera else 'false'};function a(){{try{{for(const i of window.parent.document.querySelectorAll('input[type="file"]')){{if(u){{i.setAttribute("accept","image/*");i.setAttribute("capture","environment")}}else{{i.setAttribute("accept","image/jpeg,image/png,image/jpg,application/pdf,.pdf");i.removeAttribute("capture")}}}}}}catch(e){{}}}}a();try{{new MutationObserver(a).observe(window.parent.document.body,{{childList:true,subtree:true}})}}catch(e){{}}</script></body></html>""", height=0, scrolling=False)
+    components.html(f"""<!DOCTYPE html><html><body><script>
+const u={'true' if enable_camera else 'false'};
+function a(){{
+  try{{
+    for(const i of window.parent.document.querySelectorAll('input[type="file"]')){{
+      const acc=(i.getAttribute("accept")||"").toLowerCase();
+      if(acc.includes("csv")){{
+        i.removeAttribute("capture");
+        continue;
+      }}
+      if(u){{
+        i.setAttribute("accept","image/*");
+        i.setAttribute("capture","environment");
+      }}else{{
+        i.setAttribute("accept","image/jpeg,image/png,image/jpg,application/pdf,.pdf");
+        i.removeAttribute("capture");
+      }}
+    }}
+  }}catch(e){{}}
+}}
+a();
+try{{new MutationObserver(a).observe(window.parent.document.body,{{childList:true,subtree:true}})}}catch(e){{}}
+</script></body></html>""", height=0, scrolling=False)
 
 def normalize_indian_phone(raw_mob):
     ten = clean_10_digit_mobile(raw_mob)
@@ -1532,7 +1613,7 @@ def format_duplicate_alert_text(dup_info, new_marks):
 st.markdown('<div class="sd-top-hero"><div class="sd-top-title">StudyDesk</div></div>', unsafe_allow_html=True)
 
 # ==========================================================
-# LOGIN & SELF-REGISTRATION SCREEN
+# LOGIN & SELF-REGISTRATION SCREEN (All Blank + Mandatory Backup)
 # ==========================================================
 if not st.session_state.auth_logged_in:
     _, col_auth, _ = st.columns([0.9, 2.2, 0.9])
@@ -1574,30 +1655,45 @@ if not st.session_state.auth_logged_in:
 
         with auth_tab2:
             with st.container(border=True):
-                st.caption("புதிய அலுவலகம் பதிவு செய்தவுடன் Super Admin (Mohanraj) ஒப்புதல் அளித்த பின் Login செய்யலாம்.")
+                st.caption("அனைத்து விவரங்களும் (*) கட்டாயம். பதிவு செய்தவுடன் Super Admin (Mohanraj) ஒப்புதல் அளித்த பின் Login செய்யலாம்.")
                 with st.form("self_reg_office_form"):
                     rc1, rc2 = st.columns(2)
                     r_oid = rc1.text_input("Desired Office ID (No spaces)*", placeholder="எ.கா: salem_office")
                     r_name = rc2.text_input("Office Name*", placeholder="எ.கா: DECGC Salem")
                     rc3, rc4 = st.columns(2)
-                    r_pwd = rc3.text_input("Create Password*", type="password")
-                    r_pref = rc4.text_input("Registration Prefix", value="REG2027")
-                    r_head = st.text_input("Printable Form Heading", value="DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE")
-                    r_enr_u = st.text_input("Your Google Form Enrollment Webhook URL (Optional)")
-                    r_enr_t = st.text_input("Enrollment Webhook Token", value="AD_SEC_2027")
+                    r_pwd = rc3.text_input("Create Password*", type="password", placeholder="Enter password")
+                    r_pref = rc4.text_input("Registration Prefix*", placeholder="எ.கா: SLM2027")
+                    r_head = st.text_input("Printable Form Heading*", placeholder="எ.கா: DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, SALEM")
+                    r_enr_u = st.text_input("Google Form Enrollment Webhook URL*", placeholder="https://script.google.com/macros/s/.../exec")
+                    r_enr_t = st.text_input("Enrollment Webhook Token*", placeholder="எ.கா: YOUR_SECRET_TOKEN")
                     rc5, rc6 = st.columns(2)
-                    r_gd_u = rc5.text_input("Your Google Drive Backup Webhook URL (Optional)")
-                    r_gd_f = rc6.text_input("Your Google Drive Folder ID (Optional)")
+                    r_gd_u = rc5.text_input("Google Drive Backup Webhook URL*", placeholder="https://script.google.com/macros/s/.../exec")
+                    r_gd_f = rc6.text_input("Google Drive Folder ID*", placeholder="எ.கா: 1AbCdEfGhIjKlMnOpQrStUvWxYz")
+
                     if st.form_submit_button("📩 Submit Registration Request", type="primary", use_container_width=True):
                         offices_cfg = load_offices_config()
                         sa_user, _ = get_super_admin_credentials()
                         clean_oid = re.sub(r"[^a-zA-Z0-9_-]", "", r_oid.strip().lower())
-                        if not clean_oid or clean_oid in ("admin", sa_user.lower()):
-                            st.error("சரியான Office ID-ஐ உள்ளிடவும்.")
+                        required_fields = [
+                            ("Office ID", clean_oid),
+                            ("Office Name", r_name.strip()),
+                            ("Password", r_pwd.strip()),
+                            ("Registration Prefix", r_pref.strip()),
+                            ("Printable Form Heading", r_head.strip()),
+                            ("Google Form Enrollment Webhook URL", r_enr_u.strip()),
+                            ("Enrollment Webhook Token", r_enr_t.strip()),
+                            ("Google Drive Backup Webhook URL", r_gd_u.strip()),
+                            ("Google Drive Folder ID", r_gd_f.strip()),
+                        ]
+                        missing = [lbl for lbl, val in required_fields if not val]
+                        if missing:
+                            st.error(f"கீழ்க்கண்ட கட்டாய விவரங்களை உள்ளிடவும்: {', '.join(missing)}")
+                        elif clean_oid in ("admin", sa_user.lower()):
+                            st.error("இந்த Office ID-ஐப் பயன்படுத்த முடியாது. வேறு ID உள்ளிடவும்.")
                         elif clean_oid in offices_cfg:
                             st.error("இந்த Office ID ஏற்கனவே பயன்பாட்டில் உள்ளது. வேறு ID முயற்சிக்கவும்.")
-                        elif not r_name.strip() or not r_pwd.strip():
-                            st.error("Office Name மற்றும் Password கட்டாயம் உள்ளிட வேண்டும்.")
+                        elif not r_enr_u.strip().startswith(("http://", "https://")) or not r_gd_u.strip().startswith(("http://", "https://")):
+                            st.error("Google Form & Google Drive Webhook URL-கள் சரியான https:// இணைப்பாக இருக்க வேண்டும்.")
                         else:
                             offices_cfg[clean_oid] = {
                                 "office_id": clean_oid,
@@ -1606,7 +1702,7 @@ if not st.session_state.auth_logged_in:
                                 "approved": False,
                                 "active": True,
                                 "registered_at": datetime.now().strftime("%d-%m-%Y %I:%M %p"),
-                                "reg_prefix": r_pref.strip() or "REG2027",
+                                "reg_prefix": r_pref.strip(),
                                 "form_heading": r_head.strip(),
                                 "enrollment_webhook_url": r_enr_u.strip(),
                                 "enrollment_webhook_token": r_enr_t.strip(),
@@ -1748,17 +1844,17 @@ elif st.session_state.app_page == "admin":
     with adm_t2:
         with st.form("create_office_form"):
             nc1, nc2 = st.columns(2)
-            new_oid = nc1.text_input("New Office ID (No spaces)", placeholder="எ.கா: salem_office")
-            new_oname = nc2.text_input("Office Name", placeholder="எ.கா: DECGC Salem")
+            new_oid = nc1.text_input("New Office ID (No spaces)*", placeholder="எ.கா: salem_office")
+            new_oname = nc2.text_input("Office Name*", placeholder="எ.கா: DECGC Salem")
             nc3, nc4 = st.columns(2)
-            new_opwd = nc3.text_input("Login Password", type="password")
-            new_oprefix = nc4.text_input("Registration Prefix", value="SLM2027")
-            new_ohead = st.text_input("Printable Form Heading", value="DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE")
-            new_oenr_url = st.text_input("Google Form Enrollment Webhook URL (Optional)")
-            new_oenr_tok = st.text_input("Enrollment Webhook Token", value="AD_SEC_2027")
+            new_opwd = nc3.text_input("Login Password*", type="password", placeholder="Enter password")
+            new_oprefix = nc4.text_input("Registration Prefix*", placeholder="எ.கா: SLM2027")
+            new_ohead = st.text_input("Printable Form Heading*", placeholder="எ.கா: DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE, SALEM")
+            new_oenr_url = st.text_input("Google Form Enrollment Webhook URL*", placeholder="https://script.google.com/macros/s/.../exec")
+            new_oenr_tok = st.text_input("Enrollment Webhook Token*", placeholder="எ.கா: YOUR_SECRET_TOKEN")
             nc5, nc6 = st.columns(2)
-            new_ogd_url = nc5.text_input("Google Drive Backup Webhook URL (Optional)")
-            new_ogd_fid = nc6.text_input("Google Drive Folder ID (Optional)")
+            new_ogd_url = nc5.text_input("Google Drive Backup Webhook URL*", placeholder="https://script.google.com/macros/s/.../exec")
+            new_ogd_fid = nc6.text_input("Google Drive Folder ID*", placeholder="எ.கா: 1AbCdEfGhIjKlMnOpQrStUvWxYz")
             p1, p2, p3 = st.columns(3)
             p_enr = p1.checkbox("Allow Enrollment", value=True)
             p_tst = p2.checkbox("Allow Test (OMR)", value=True)
@@ -1766,21 +1862,28 @@ elif st.session_state.app_page == "admin":
             if st.form_submit_button("➕ Create Office", type="primary", use_container_width=True):
                 sa_user, _ = get_super_admin_credentials()
                 clean_oid = re.sub(r"[^a-zA-Z0-9_-]", "", new_oid.strip().lower())
-                if not clean_oid or clean_oid in ("admin", sa_user.lower()):
+                req_admin = [
+                    ("Office ID", clean_oid), ("Office Name", new_oname.strip()), ("Password", new_opwd.strip()),
+                    ("Registration Prefix", new_oprefix.strip()), ("Printable Form Heading", new_ohead.strip()),
+                    ("Enrollment Webhook URL", new_oenr_url.strip()), ("Enrollment Webhook Token", new_oenr_tok.strip()),
+                    ("Drive Backup Webhook URL", new_ogd_url.strip()), ("Drive Folder ID", new_ogd_fid.strip()),
+                ]
+                miss_adm = [lbl for lbl, val in req_admin if not val]
+                if miss_adm:
+                    st.error(f"கட்டாய விவரங்களை உள்ளிடவும்: {', '.join(miss_adm)}")
+                elif clean_oid in ("admin", sa_user.lower()):
                     st.error("சரியான Office ID-ஐ உள்ளிடவும்.")
                 elif clean_oid in offices_cfg:
                     st.error("இந்த Office ID ஏற்கனவே உள்ளது.")
-                elif not new_opwd.strip():
-                    st.error("Password உள்ளிடவும்.")
                 else:
                     offices_cfg[clean_oid] = {
                         "office_id": clean_oid,
-                        "name": new_oname.strip() or clean_oid,
+                        "name": new_oname.strip(),
                         "password": new_opwd.strip(),
                         "approved": True,
                         "active": True,
                         "registered_at": datetime.now().strftime("%d-%m-%Y %I:%M %p"),
-                        "reg_prefix": new_oprefix.strip() or "REG2027",
+                        "reg_prefix": new_oprefix.strip(),
                         "form_heading": new_ohead.strip(),
                         "enrollment_webhook_url": new_oenr_url.strip(),
                         "enrollment_webhook_token": new_oenr_tok.strip(),
@@ -1807,7 +1910,7 @@ elif st.session_state.app_page == "admin":
             e_act = ec4.checkbox("Active (Uncheck to Block)", value=bool(ecfg.get("active", True)))
             e_head = st.text_input("Printable Form Heading", value=ecfg.get("form_heading", ""))
             e_enr_u = st.text_input("Enrollment Webhook URL", value=ecfg.get("enrollment_webhook_url", ""))
-            e_enr_t = st.text_input("Enrollment Webhook Token", value=ecfg.get("enrollment_webhook_token", "AD_SEC_2027"))
+            e_enr_t = st.text_input("Enrollment Webhook Token", value=ecfg.get("enrollment_webhook_token", ""))
             ec5, ec6 = st.columns(2)
             e_gd_u = ec5.text_input("Google Drive Webhook URL", value=ecfg.get("gdrive_webhook_url", ""))
             e_gd_f = ec6.text_input("Google Drive Folder ID", value=ecfg.get("drive_folder_id", ""))
@@ -1852,9 +1955,9 @@ elif st.session_state.app_page == "enrollment":
     st.session_state.setdefault("enrolled_df", pd.DataFrame())
     oid_key = get_active_office_id()
     if st.session_state.get("_enr_loaded_oid") != oid_key:
-        st.session_state.enr_reg_prefix = active_office_cfg.get("reg_prefix", "CBD2027")
+        st.session_state.enr_reg_prefix = active_office_cfg.get("reg_prefix", "")
         st.session_state.enr_start_num = 1
-        st.session_state.enr_form_heading = active_office_cfg.get("form_heading", "DISTRICT EMPLOYMENT AND CAREER GUIDANCE CENTRE")
+        st.session_state.enr_form_heading = active_office_cfg.get("form_heading", "")
         st.session_state._enr_loaded_oid = oid_key
 
     # Auto-Sync on wake-up
@@ -2016,7 +2119,7 @@ elif st.session_state.app_page == "enrollment":
                     components.html(form_html, height=760, scrolling=True)
 
 # ==========================================================
-# MODULE B: TEST / OMR EVALUATION (Manual Test + Invalid Marks)
+# MODULE B: TEST / OMR EVALUATION (CSV Fix + Delete Key + Auto Re-Eval)
 # ==========================================================
 elif st.session_state.app_page == "test":
     render_top_nav_bar("🧪 Test (OMR Evaluation)", "test")
@@ -2069,15 +2172,25 @@ elif st.session_state.app_page == "test":
         ACTIVE_LAYOUT = get_active_layout(TEST_DIR)
         MAX_LAYOUT_Q = int(ACTIVE_LAYOUT.get("total_questions", len(ACTIVE_LAYOUT.get("questions", {})) or 200))
 
-        answer_key, key_hash = None, "nokey"
-        if os.path.exists(SAVED_KEY_FILE):
+        def _parse_answer_key_file(fpath):
+            if not os.path.exists(fpath): return None, "nokey"
             try:
-                with open(SAVED_KEY_FILE, "rb") as kf: key_hash = hashlib.md5(kf.read()).hexdigest()[:8]
-                df_key = pd.read_csv(SAVED_KEY_FILE)
-                df_key.columns = [c.strip().lower() for c in df_key.columns]
-                answer_key = {int(row[df_key.columns[0]]): str(row[df_key.columns[1]]).strip().upper() for _, row in df_key.iterrows()}
+                with open(fpath, "rb") as kf:
+                    h_val = hashlib.md5(kf.read()).hexdigest()[:8]
+                df_k = pd.read_csv(fpath)
+                df_k.columns = [c.strip().lower() for c in df_k.columns]
+                parsed = {int(row[df_k.columns[0]]): str(row[df_k.columns[1]]).strip().upper() for _, row in df_k.iterrows()}
+                return parsed, h_val
             except Exception:
-                answer_key = None
+                return None, "nokey"
+
+        answer_key, key_hash = _parse_answer_key_file(SAVED_KEY_FILE)
+        key_reset_state = f"key_up_reset_{active_test_id}"
+        st.session_state.setdefault(key_reset_state, 0)
+
+        # Read scanner values first (using session defaults so Answer Key upload can auto re-evaluate)
+        cur_mpq = float(st.session_state.get(f"mpq_{active_test_id}", 1.5))
+        cur_inv_set = parse_invalid_questions_text(st.session_state.get(f"invalid_qs_{active_test_id}", ""))
 
         with st.expander("⚙️ Test Manager, Answer Key & Scanner Settings", expanded=(answer_key is None)):
             set_t1, set_t2, set_t3 = st.tabs(["📋 Test Manager", "🔑 Answer Key & Candidates", "🎛️ Scanner & Drive"])
@@ -2106,12 +2219,47 @@ elif st.session_state.app_page == "test":
             with set_t2:
                 kc1, kc2 = st.columns(2)
                 with kc1:
-                    uploaded_key = st.file_uploader(f"Upload CSV Key for '{active_test_name}'", type=["csv"], key=f"key_uploader_{active_test_id}")
+                    uploaded_key = st.file_uploader(
+                        f"Upload / Replace CSV Answer Key for '{active_test_name}' (CSV Only)",
+                        type=["csv"],
+                        key=f"key_uploader_{active_test_id}_{st.session_state[key_reset_state]}"
+                    )
                     if uploaded_key is not None:
-                        with open(SAVED_KEY_FILE, "wb") as kf: kf.write(uploaded_key.getvalue())
-                        st.success(f"'{active_test_name}' Answer Key சேமிக்கப்பட்டது!"); st.rerun()
-                    if answer_key: st.info(f"Active Key: {len(answer_key)} கேள்விகள் தயார்")
-                    else: st.warning(f"'{active_test_name}'-க்கு Answer Key Upload செய்யவில்லை.")
+                        with open(SAVED_KEY_FILE, "wb") as kf:
+                            kf.write(uploaded_key.getvalue())
+                        new_ak, _ = _parse_answer_key_file(SAVED_KEY_FILE)
+                        reeval_cnt = reevaluate_saved_scans_with_new_key(
+                            TEST_DIR, HISTORY_FILE, new_ak,
+                            marks_per_q=cur_mpq, invalid_questions=cur_inv_set,
+                            test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date
+                        )
+                        st.session_state[key_reset_state] += 1
+                        if reeval_cnt > 0:
+                            st.toast(f"✅ புதிய Answer Key சேமிக்கப்பட்டு, {reeval_cnt} பழைய OMR தாள்கள் தானாக Re-Evaluate செய்யப்பட்டன!")
+                        else:
+                            st.toast(f"✅ '{active_test_name}' Answer Key சேமிக்கப்பட்டது!")
+                        st.rerun()
+
+                    if answer_key:
+                        st.info(f"✅ Active Key: **{len(answer_key)}** கேள்விகள் தயார்")
+                        ak_b1, ak_b2 = st.columns(2)
+                        if ak_b1.button("🗑️ Remove Answer Key", use_container_width=True, key=f"btn_rm_key_{active_test_id}"):
+                            if os.path.exists(SAVED_KEY_FILE):
+                                os.remove(SAVED_KEY_FILE)
+                            st.session_state[key_reset_state] += 1
+                            st.toast("Answer Key நீக்கப்பட்டது! இப்போது புதிய CSV-ஐ Upload செய்யலாம்.")
+                            st.rerun()
+                        if ak_b2.button("🔄 Re-Evaluate Saved Scans", use_container_width=True, key=f"btn_reeval_{active_test_id}"):
+                            cnt_re = reevaluate_saved_scans_with_new_key(
+                                TEST_DIR, HISTORY_FILE, answer_key,
+                                marks_per_q=cur_mpq, invalid_questions=cur_inv_set,
+                                test_id=active_test_id, test_name=active_test_name, exam_date=active_test_date
+                            )
+                            st.toast(f"🔄 {cnt_re} OMR தாள்கள் மீண்டும் மதிப்பீடு செய்யப்பட்டன!")
+                            st.rerun()
+                    else:
+                        st.warning(f"'{active_test_name}'-க்கு Answer Key Upload செய்யவில்லை.")
+
                 with kc2:
                     uploaded_cands = st.file_uploader("Google Form Candidates CSV (Optional)", type=["csv"], key=f"cand_uploader_{active_test_id}")
                     if uploaded_cands is not None:
@@ -2385,7 +2533,7 @@ elif st.session_state.app_page == "test":
             g_col1, g_col2 = st.columns(2)
             with g_col1:
                 gen_total_q = int(st.number_input("Number of Questions (1 – 200)", min_value=1, max_value=200, value=int(MAX_LAYOUT_Q), step=10, key=f"gen_q_count_{active_test_id}"))
-                gen_centre_title = st.text_input("Centre / Institution Heading", value=active_office_cfg.get("form_heading", "District Employment and Career Guidance Centre, Coimbatore - 29"), key=f"gen_centre_{active_test_id}")
+                gen_centre_title = st.text_input("Centre / Institution Heading", value=active_office_cfg.get("form_heading", ""), key=f"gen_centre_{active_test_id}")
                 gen_exam_subtitle = st.text_input("Exam Title & Date on OMR Sheet", value=default_omr_subtitle, key=f"gen_subtitle_{active_test_id}_{active_test_date}")
                 gen_color_choice = st.radio("OMR Sheet Print Color", ["Pink OMR (Standard Scanner Friendly)", "Black & White Print"], horizontal=True, key=f"gen_color_{active_test_id}")
             with g_col2:
@@ -2403,7 +2551,7 @@ elif st.session_state.app_page == "test":
                 if gen_cand_upload is not None:
                     with open(SAVED_CAND_CSV, "wb") as cf: cf.write(gen_cand_upload.getvalue())
                 accent_hex, alt_hex = ("#E00070", "#FCE8F0") if "Pink" in gen_color_choice else ("#000000", "#F1F5F9")
-                new_layout, base_svg_str = build_omr_base_layout_and_svg(gen_total_q, gen_centre_title.strip() or "District Employment and Career Guidance Centre", gen_exam_subtitle.strip() or default_omr_subtitle, accent_hex, alt_hex)
+                new_layout, base_svg_str = build_omr_base_layout_and_svg(gen_total_q, gen_centre_title.strip() or "StudyDesk", gen_exam_subtitle.strip() or default_omr_subtitle, accent_hex, alt_hex)
                 all_reg_cands = parse_candidates_csv_file(SAVED_CAND_CSV, start_reg_no=gen_start_reg)
                 for c_item in all_reg_cands:
                     new_layout["candidates_map"][c_item["reg_no"]] = {k: c_item[k] for k in ("name", "mobile", "dob", "gender", "community", "pstm")}
@@ -2436,3 +2584,4 @@ elif st.session_state.app_page == "test":
                 st.caption("💡 பதிவிறக்கிய HTML கோப்பை Chrome Browser-ல் திறந்து **Ctrl + P** அழுத்தினால் A4 Print அல்லது Save as PDF செய்யலாம்.")
                 with st.expander("👁️ OMR Sheet Live Preview (Page 1)", expanded=False):
                     components.html(gen_bundle["preview_html"], height=680, scrolling=True)
+
